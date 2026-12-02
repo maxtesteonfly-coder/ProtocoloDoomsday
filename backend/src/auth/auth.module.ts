@@ -13,12 +13,12 @@ import { AdminAuthGuard } from './admin-auth.guard';
       useFactory: (config: ConfigService) => {
         const secret = config.get<string>('JWT_SECRET');
         if (!secret) throw new Error('JWT_SECRET precisa estar configurado.');
-        return { secret, signOptions: { expiresIn: '12h' } };
+        return { secret, global: true, signOptions: { expiresIn: '12h' } };
       }
     })
   ],
   controllers: [AuthController],
-  providers: [AuthService, AdminAuthGuard],
-  exports: [AdminAuthGuard]
+  providers: [AuthService],
+  exports: [JwtModule]
 })
 export class AuthModule {}

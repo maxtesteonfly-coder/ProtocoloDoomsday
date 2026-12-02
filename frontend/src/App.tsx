@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -386,52 +386,68 @@ function Hub(props: {
         : 'AGUARDANDO LIBERAÇÃO';
 
   return (
-    <div className="page-stack">
-      <section className="hero-panel">
-        <div className="hero-top"><span className="eyebrow"><span className="live-dot" /> TVA-NET · 10 AGENTES</span><button className="text-button" onClick={props.onGoAdmin}><LockKeyhole size={14} /> Acesso do agente</button></div>
-        <div className="hero-title"><div className="hero-emblem"><Shield size={31} /></div><div><h1>Protocolo<br className="mobile-break" /> Doomsday</h1><p>Recupere as seis Joias do Infinito. Encontre o caminho, decifre as senhas e impeça o estalo do Doutor Destino.</p></div></div>
-        <div className="hero-status"><span className={`status-chip ${state.gameStatus}`}><span className="status-dot" />{statusText}</span>
-          {state.scheduledStartTime && <span className="schedule-label"><Clock3 size={14} /> Abertura: {new Date(state.scheduledStartTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>}
-        </div>
-        {state.gameStatus !== 'open' && <button className="button primary start-button" disabled={!props.readyToStart || props.busy} onClick={props.onStart}>{props.busy ? 'SINCRONIZANDO…' : 'INICIAR OPERAÇÃO'} <ArrowRight size={17} /></button>}
-        <div className="hero-progress"><span>PROGRESSO DA OPERAÇÃO</span><strong>{props.completedMissions}<small> / 6 JOIAS</small></strong><div className="progress-track"><span style={{ width: `${props.completedMissions / 6 * 100}%` }} /></div></div>
+    <div className="page-stack hub-stack">
+      <section className="hub-intro">
+        <div className="hub-intro-top"><span className="eyebrow"><span className="live-dot" /> ASSALTO NO TEMPO <i /> TVA-NET · 10 AGENTES</span><button className="text-button" onClick={props.onGoAdmin}><LockKeyhole size={13} /> Acesso do agente</button></div>
+        <div className="hub-title"><span className="hub-insignia"><Shield size={28} /></span><div><h1>PROTOCOLO<br />DOOMSDAY</h1><p>Seis joias. Três trilhas. Um último estalo.</p></div></div>
+        <div className="hub-status-line"><span className={`status-chip ${state.gameStatus}`}><span className="status-dot" />{statusText}</span>{state.scheduledStartTime && <span className="schedule-label"><Clock3 size={13} /> {new Date(state.scheduledStartTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>}</div>
+        <div className="hub-progress"><div className="hub-progress-label"><span>PROGRESSO DA OPERAÇÃO</span><strong>{props.completedMissions}<small> / 6 JOIAS</small></strong></div><div className="progress-track"><span style={{ width: `${props.completedMissions / 6 * 100}%` }} /></div></div>
+        {state.gameStatus !== 'open' && <button className="button primary hub-start-button" disabled={!props.readyToStart || props.busy} onClick={props.onStart}>{props.busy ? 'SINCRONIZANDO…' : 'INICIAR OPERAÇÃO'} <ArrowRight size={16} /></button>}
       </section>
 
-      <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">COFRE DIMENSIONAL</span><h2>Manopla do Infinito</h2></div><span className="counter-pill">{props.completedMissions}/6 COLETADAS</span></div>
-        <div className="stones-grid">
-          {state.missions.map((mission) => (
-            <button key={mission.id} className={`stone-card ${mission.status === 'completed' ? 'collected' : ''}`} style={{ '--stone': mission.stoneColor } as React.CSSProperties} onClick={() => props.onSelect(mission)} aria-label={`${mission.id}, Joia do ${mission.stoneName}, ${statusLabel(mission.status)}`}>
-              <span className="stone-icon"><Gem size={25} /></span><strong>{mission.id}</strong><span className="stone-label">{mission.status === 'completed' ? mission.key.code : mission.stoneName}</span>
-              {mission.status !== 'completed' && <LockKeyhole className="stone-lock" size={14} />}
-            </button>
-          ))}
-        </div>
-        <FinalVault {...props} />
-      </section>
+      <div className="hub-columns">
+        <section className="section-block gauntlet-section">
+          <div className="gauntlet-heading"><div><span className="eyebrow">COFRE DIMENSIONAL</span><h2>Manopla do Infinito</h2></div><span className="counter-pill"><Gem size={13} /> {props.completedMissions}/6 ENCAIXADAS</span></div>
+          <div className="gauntlet-frame">
+            <div className="gauntlet-crown" aria-hidden="true"><span /><strong>INFINITY GAUNTLET</strong><span /></div>
+            <div className="gauntlet-grid">
+              {state.missions.map((mission) => {
+                const collected = mission.status === 'completed';
+                const stoneColor = mission.stoneName === 'Espaço' ? '#1d4ed8' : mission.stoneColor;
+                return <button key={mission.id} data-stone={mission.stoneName} className={`mold-card ${collected ? 'filled' : ''} ${mission.status === 'active' ? 'in-progress' : ''} ${mission.status === 'available' ? 'available' : ''} ${mission.status === 'locked' ? 'sealed' : ''}`} style={{ '--stone': stoneColor } as React.CSSProperties} onClick={() => props.onSelect(mission)} aria-label={`${mission.id}, Joia ${mission.stoneName}, ${statusLabel(mission.status)}`}>
+                  <span className="infinity-socket"><span className="stone-aura" aria-hidden="true" /><svg className="infinity-stone" viewBox="0 0 72 92" aria-hidden="true">
+                    <path className="stone-body" d="M36 4C20 4 8 19 8 41c0 23 13 46 28 48 15-2 28-25 28-48C64 19 52 4 36 4Z" />
+                    <path className="stone-facet facet-left" d="M36 7C22 8 12 22 12 41c0 18 10 37 24 44-7-17-9-33-8-49 1-13 4-23 8-29Z" />
+                    <path className="stone-facet facet-right" d="M36 7c14 1 24 15 24 34 0 18-10 37-24 44 7-17 9-33 8-49-1-13-4-23-8-29Z" />
+                    <path className="stone-facet facet-crown-left" d="M36 8c-8 0-15 4-20 11 7-3 14-4 21-4 7 0 14 1 20 4-5-7-12-11-21-11Z" />
+                    <path className="stone-highlight" d="M20 20c6-9 16-13 26-11-10 3-17 10-21 20-4 10-5 23-2 34-8-10-10-27-6-37 1-2 2-4 3-6Z" />
+                    <path className="stone-edges" d="M36 8c-13 1-22 14-22 33 0 17 9 34 22 41m0-74c13 1 22 14 22 33 0 17-9 34-22 41" />
+                    <path className="stone-glint" d="M20 18c5-6 12-9 20-9-7 3-12 8-16 15-3 6-5 13-5 20-4-9-3-19 1-26Z" />
+                  </svg></span>
+                  <strong>{mission.id}</strong><span className="mold-label">{mission.stoneName}</span>{mission.status === 'locked' && <LockKeyhole className="mold-lock" size={12} />}
+                </button>;
+              })}
+            </div>
+            <FinalVault {...props} />
+            <div className="gauntlet-clasp" aria-hidden="true"><span>✦</span><span className="clasp-mark">∞</span><span>✦</span></div>
+          </div>
+        </section>
 
-      <section className="section-block">
-        <div className="section-heading"><div><span className="eyebrow">OPERAÇÃO TÁTICA</span><h2>Trilhas paralelas</h2></div><span className="subtle-copy">Conclua cada rota para revelar a próxima</span></div>
-        <div className="trails-list">
-          {TRAILS.map((trail) => {
-            const trailMissions = state.missions.filter((mission) => mission.trail === trail.id);
-            return <div className="trail-card" key={trail.id}>
-              <div className="trail-header"><div><span className="trail-target"><Radar size={17} /></span><strong>{trail.label}</strong></div><span>{trail.route}</span></div>
-              <div className="trail-missions">
-                {trailMissions.map((mission, index) => <div key={mission.id} className={`trail-mission ${mission.status}`}>
-                  <button className="trail-mission-main" onClick={() => props.onSelect(mission)}>
-                    <span className="mission-dot" style={{ background: mission.stoneColor }} />
-                    <span className="trail-mission-id">{mission.id}<small>{mission.currentPart === 1 ? 'Parte 1' : 'Parte 2'}</small></span>
-                    <span className={`mission-status ${mission.status}`}>{mission.status === 'completed' ? <Check size={12} /> : mission.status === 'locked' ? <LockKeyhole size={11} /> : null}{statusLabel(mission.status)}</span>
-                    <ChevronRight className="trail-chevron" size={16} />
-                  </button>
-                  {index === 0 && <span className="route-connector"><ArrowRight size={16} /></span>}
-                </div>)}
-              </div>
-            </div>;
-          })}
-        </div>
-      </section>
+        <section className="section-block trail-section">
+          <div className="section-heading"><div><span className="eyebrow">OPERAÇÃO TÁTICA</span><h2>Trilhas paralelas</h2></div><span className="subtle-copy">Cada rota revela a próxima missão</span></div>
+          <div className="trails-list">
+            {TRAILS.map((trail) => {
+              const trailMissions = state.missions.filter((mission) => mission.trail === trail.id);
+              return <div className="trail-card" key={trail.id}>
+                <div className="trail-header"><div><span className="trail-target"><Radar size={17} /></span><strong>{trail.label}</strong></div><span>{trail.route}</span></div>
+                <div className="trail-missions">
+                  {trailMissions.map((mission, index) => <Fragment key={mission.id}>
+                    {index > 0 && <span className="route-connector"><ArrowRight size={16} /></span>}
+                    <div className={`trail-mission ${mission.status}`}>
+                      <button className="trail-mission-main" onClick={() => props.onSelect(mission)} aria-label={`${mission.id}, ${statusLabel(mission.status)}, ${mission.currentPart === 1 ? 'parte 1' : 'parte 2'}`}>
+                        <span className="mission-dot" style={{ background: mission.stoneColor }} />
+                        <span className="trail-mission-id">{mission.id}<small>{mission.currentPart === 1 ? 'Parte 1' : 'Parte 2'}</small></span>
+                        <span className={`mission-status ${mission.status}`}>{mission.status === 'completed' ? <Check size={12} /> : mission.status === 'locked' ? <LockKeyhole size={11} /> : mission.status === 'active' ? <Sparkles size={11} /> : null}{mission.status === 'active' ? 'ATIVA' : statusLabel(mission.status)}</span>
+                        <ChevronRight className="trail-chevron" size={16} />
+                      </button>
+                    </div>
+                  </Fragment>)}
+                </div>
+              </div>;
+            })}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -445,17 +461,17 @@ function FinalVault(props: {
 }) {
   const { state } = props;
   if (state.vault.consolidated) {
-    return <div className="vault-success snap-flash"><div className="snap-burst"><Sparkles size={26} /></div><div><span className="eyebrow">ESTALO CONFIRMADO</span><h3>Protocolo concluído</h3><p>Resgate os ingressos no totem ou diretamente com o administrador no piso L3 / Cinemark.</p></div><div className="redemption-code"><Ticket size={17} /><strong>{state.vault.redemptionCode}</strong></div></div>;
+    return <div className="vault-success snap-flash"><div className="snap-burst"><Sparkles size={26} /></div><div><span className="eyebrow">ESTALO CONFIRMADO · 6 JOIAS ATIVAS</span><h3>Protocolo concluído</h3><p>Resgate no totem ou diretamente com o agente no piso L3 / Cinemark.</p></div><div className="redemption-code"><Ticket size={17} /><strong>{state.vault.redemptionCode}</strong></div></div>;
   }
   if (!state.vault.consolidationReady) {
-    return <div className="vault-locked"><LockKeyhole size={18} /><div><strong>Consolidação bloqueada</strong><span>Conquiste as seis joias para acessar o protocolo final.</span></div><span className="vault-count">{state.vault.collectedCount} / 6</span></div>;
+    return <div className="snap-console snap-locked"><div className="snap-console-label"><LockKeyhole size={15} /><span>PROTOCOLO DE CONSOLIDAÇÃO</span><strong>{state.vault.collectedCount} / 6</strong></div><button className="snap-console-button" type="button" disabled><LockKeyhole size={17} /><span>FINALIZAR SNAP</span></button><p>Preencha os seis moldes com as Joias para liberar o estalo.</p></div>;
   }
   return <form className="vault-form" onSubmit={props.onConsolidate}>
-    <div className="vault-form-heading"><div className="snap-icon"><Sparkles size={18} /></div><div><span className="eyebrow">SEQUÊNCIA FINAL DESBLOQUEADA</span><h3>Consolidação · Estalo</h3><p>Confirme as seis chaves na ordem das missões.</p></div></div>
+    <div className="vault-form-heading"><div className="snap-icon"><Sparkles size={18} /></div><div><span className="eyebrow">6 JOIAS PRONTAS · SEQUÊNCIA FINAL</span><h3>Confirme as chaves</h3><p>Informe os códigos na ordem das missões para dar o estalo.</p></div></div>
     <div className="key-input-grid">
       {MISSION_ORDER.map((id) => <label key={id}><span>{id}</span><input aria-label={`Chave ${id}`} value={props.finalPasswords[id] ?? ''} autoComplete="off" onChange={(event) => props.setFinalPasswords({ ...props.finalPasswords, [id]: event.target.value })} placeholder={state.vault.keys.find((key) => key.missionId === id)?.code ?? 'CHAVE'} /></label>)}
     </div>
-    <button className="button snap-button" disabled={props.busy}><Sparkles size={16} />{props.busy ? 'VALIDANDO…' : 'CONFIRMAR E DAR O ESTALO'}</button>
+    <button className="snap-console-button snap-ready-button" disabled={props.busy}><Sparkles size={17} /><span>{props.busy ? 'VALIDANDO…' : 'DAR O ESTALO'}</span><ArrowRight size={16} /></button>
   </form>;
 }
 

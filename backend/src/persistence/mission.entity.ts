@@ -15,7 +15,7 @@ export class Mission {
   @Column({ length: 16 })
   stoneColor!: string;
 
-  @Column({ length: 3, nullable: true })
+  @Column({ type: 'varchar', length: 3, nullable: true })
   nextMissionId!: string | null;
 
   @Column({ length: 12 })
