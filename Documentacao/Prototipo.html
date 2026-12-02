@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTOCOLO DOOMSDAY — Pátio Savassi</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              base: '#0B0E0D',
+              raised: '#121715',
+              card: '#171E1B',
+              hover: '#1E2723',
+              line: '#26332D',
+            },
+            accent: {
+              primary: '#10B981',
+              primarySoft: 'rgba(16, 185, 129, 0.14)',
+              warn: '#F59E0B',
+              warnSoft: 'rgba(245, 158, 11, 0.14)',
+              danger: '#EF4444',
+              dangerSoft: 'rgba(239, 68, 68, 0.14)',
+              info: '#38BDF8',
+              infoSoft: 'rgba(56, 189, 248, 0.14)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0E0D;
+      color: #F3F6F4;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @keyframes snapPulse {
+      0% { transform: scale(0.97); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { transform: scale(1.015); box-shadow: 0 0 28px 6px rgba(245, 158, 11, 0.28); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    .snap-flash {
+      animation: snapPulse 0.9s ease-out;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #26332D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10B981;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between py-2.5 px-2 sm:px-4">
+
+  <!-- Minimal Top Utility Bar -->
+  <header class="w-full max-w-5xl mb-2.5 flex items-center justify-between gap-2 bg-surface-raised border border-surface-line rounded-2xl px-3.5 py-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="h-2 w-2 rounded-full bg-accent-primary shrink-0"></span>
+      <span class="text-xs sm:text-sm font-bold tracking-tight text-white truncate">PROTOCOLO DOOMSDAY</span>
+      <span class="hidden sm:inline-block text-[11px] font-code text-neutral-400">• Assalto no Tempo • 6 Joias</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button
+        type="button"
+        onclick="toggleViewportMode()"
+        class="px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-surface-card hover:bg-surface-hover text-neutral-200 border border-surface-line transition"
+      >
+        <span id="label-viewport-mode">Modo Celular</span>
+      </button>
+      <button
+        type="button"
+        onclick="resetPrototypeState()"
+        class="px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-accent-warnSoft hover:bg-amber-500/20 text-accent-warn border border-accent-warn/30 transition"
+      >
+        Resetar
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="w-full flex-1 flex flex-col items-center justify-center">
+    <div
+      id="mobile-device-shell"
+      class="w-full max-w-[420px] min-h-[740px] max-h-[860px] bg-surface-base border-2 border-surface-line rounded-[34px] shadow-2xl flex flex-col overflow-hidden transition-all duration-200"
+    >
+      <!-- Status Strip -->
+      <div class="bg-surface-raised px-4 py-2 flex items-center justify-between text-[11px] font-code text-neutral-400 border-b border-surface-line shrink-0">
+        <span id="clock-display">--:--</span>
+        <span class="text-accent-primary font-semibold">10 JOGADORES</span>
+        <span id="status-sync-pill">SYNC 15s</span>
+      </div>
+
+      <!-- Toast -->
+      <div id="device-toast" class="hidden mx-3 mt-2 px-3 py-2 rounded-xl border text-xs font-medium z-30"></div>
+
+      <!-- Dynamic Screen Content -->
+      <div id="screen-container" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 pb-20"></div>
+
+      <!-- Clean 4-Tab Bottom Navigation -->
+      <nav
+        aria-label="Navegação principal"
+        class="bg-surface-raised/95 backdrop-blur border-t border-surface-line px-2 py-1.5 grid grid-cols-4 gap-1 shrink-0"
+      >
+        <button
+          type="button"
+          id="nav-hub"
+          onclick="navigateTo('hub')"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition"
+        >
+          <span>HUB</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-mission"
+          onclick="navigateTo('mission')"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition"
+        >
+          <span>MISSÃO</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-login"
+          onclick="navigateTo('login')"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition"
+        >
+          <span>ADMIN</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-admin"
+          onclick="openAdminTab()"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition"
+        >
+          <span>PAINEL</span>
+        </button>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Radar Modal -->
+  <div
+    id="radar-modal"
+    class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4"
+    onclick="closeRadarModal()"
+  >
+    <div
+      class="w-full max-w-md bg-surface-raised border border-surface-line rounded-2xl p-4 shadow-2xl space-y-3"
+      onclick="event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div id="modal-radar-floor" class="text-[10px] font-code uppercase text-accent-primary font-semibold"></div>
+          <h3 id="modal-radar-title" class="text-sm font-bold text-white"></h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeRadarModal()"
+          class="px-2.5 py-1 rounded-lg text-xs font-code bg-surface-card hover:bg-surface-hover text-neutral-200 border border-surface-line"
+        >
+          Fechar
+        </button>
+      </div>
+      <div id="modal-radar-svg-wrap"></div>
+      <p id="modal-radar-caption" class="text-xs text-neutral-300 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'protocolo_doomsday_v4_stones_state';
+    const FINAL_REDEMPTION_CODE = 'RESGATE-TVA-DOOMSDAY-884';
+
+    let isRendering = false;
+    let showTestHelperInMission = false;
+    let adminSection = 'stats'; // 'stats' | 'controls' | 'rules'
+    let snapJustTriggered = false;
+    let toastTimeoutId = null;
+    let tickIntervalId = null;
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function createFreshInitialState() {
+      const now = Date.now();
+      return {
+        currentScreen: 'hub',
+        selectedMissionId: 'M1',
+        isAdminAuthenticated: false,
+        adminUser: 'admin',
+        viewportExpanded: false,
+
+        operationStarted: true,
+        releaseTimeLabel: '20:00',
+        operationStartedAt: now,
+        activeAgentsCount: 10,
+        globalAlert: 'Plano contra o Destino: repetir o Assalto no Tempo e reunir as 6 Joias. M1–M3 liberadas.',
+
+        finalConsolidation: {
+          submittedKeys: { M1: '', M2: '', M3: '', M4: '', M5: '', M6: '' },
+          redemptionReleased: false,
+          releasedAt: null,
+          validationError: ''
+        },
+
+        params: {
+          attemptsPerCooldown: 2,
+          cooldownSeconds: 120,
+          autoTipAttemptsThreshold: 10,
+          complementaryTipIntervalSec: 60,
+          timeEscalationSeconds: 900,
+          infiniteAttemptsOverride: false
+        },
+
+        finalRedemption: {
+          redemptionCode: FINAL_REDEMPTION_CODE,
+          pickupGuidance: 'Estalo concluído! Apresente este código para resgatar os ingressos no totem ou retirar com o administrador.'
+        },
+
+        missions: {
+          M1: {
+            id: 'M1',
+            stoneName: 'Espaço',
+            stoneColor: '#38BDF8',
+            track: 'ALPHA',
+            trackName: 'Trilha Alpha • M1 → M4',
+            nextMissionId: 'M4',
+            codeName: 'Joia do Espaço • Foto & Esperança',
+            floorsSummary: 'L1 → L2',
+            zoneTag: 'Piso L1 (Praça / Escada) → Piso L2 (Centauro / Hope)',
+            status: 'liberated',
+            currentPart: 1,
+            keyPassword: '210',
+            startedAt: null,
+            completedAt: null,
+            part1: {
+              title: 'Parte 1 • L1',
+              clue: 'Repetindo o Assalto no Tempo porque "em time que está ganhando não se mexe": antes de encarar o Destino, Peter Parker pagava as contas registrando momentos para o Clarim Diário. Na zona demarcada no mapa, procure o lugar onde ele revelaria esse material sob a estrutura inclinada; o nome no topo é a primeira senha.',
+              complementaryTips: [
+                { id: 't1', text: 'Procure o equipamento em frente ao restaurante de culinária brasileira.', unlocked: false },
+                { id: 't2', text: 'Totem de madeira para imprimir fotos do celular — marca de 4 letras no topo.', unlocked: false }
+              ],
+              expectedAnswer: 'BOFT',
+              acceptedAnswers: ['BOFT'],
+              photoLabel: 'L1 • Totem de madeira sob a escada rolante (BOFT)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            },
+            part2: {
+              title: 'Parte 2 • L2',
+              clue: 'A primeira senha abre um salto para outro nível no mapa no velho estilo Assalto no Tempo. Encontre a base esportiva desse setor; ao lado dela está o território daquilo que Scott Lang mais protegeu no Reino Quântico e que toda resistência precisa para não cair.',
+              complementaryTips: [
+                { id: 't1', text: 'Vá até a loja do personagem mítico meio cavalo e olhe a vitrine vizinha.', unlocked: false },
+                { id: 't2', text: 'Número de identificação no canto superior esquerdo da loja Hope.', unlocked: false }
+              ],
+              expectedAnswer: '210',
+              acceptedAnswers: ['210'],
+              photoLabel: 'L2 • Número na vitrine da Hope ao lado da Centauro (210)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            }
+          },
+
+          M2: {
+            id: 'M2',
+            stoneName: 'Mente',
+            stoneColor: '#FACC15',
+            track: 'BETA',
+            trackName: 'Trilha Beta • M2 → M5',
+            nextMissionId: 'M5',
+            codeName: 'Joia da Mente • Sinal & Grimório',
+            floorsSummary: 'L1 → L2',
+            zoneTag: 'Piso L1 (Claro / Verdemar) → Piso L2 (Leitura)',
+            status: 'liberated',
+            currentPart: 1,
+            keyPassword: 'APEK',
+            startedAt: null,
+            completedAt: null,
+            part1: {
+              title: 'Parte 1 • L1',
+              clue: 'Para reerguer a estratégia do Assalto no Tempo contra o Destino, Tony Stark nunca entra em combate sem conexão de dados e armadura vermelha. Na área demarcada no mapa, encontre a base vermelha de telecomunicações. O que você procura só o Shang-Chi saberia o significado sem traduzir.',
+              complementaryTips: [
+                { id: 't1', text: 'O Namor talvez não ficasse feliz com o que é feito ali; vale levar comida japonesa pro cinema?', unlocked: false },
+                { id: 't2', text: 'À direita da loja vermelha da Claro (em frente ao Verdemar), na parede cinza.', unlocked: false }
+              ],
+              expectedAnswer: 'TOKAI',
+              acceptedAnswers: ['TOKAI'],
+              photoLabel: 'L1 • Letreiro vertical à direita da Claro (TOKAI)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            },
+            part2: {
+              title: 'Parte 2 • L2',
+              clue: 'O radar aponta para um novo andar, direto ao grande arquivo de tomos e grimórios onde o Darkhold poderia estar oculto. Na frente desse local ergue-se um monolito digital luminoso — a chave não está no lugar mais óbvio, já pensou em olhar um pouco pro lado?',
+              complementaryTips: [
+                { id: 't1', text: 'Ponto de referência: onde vendem livros (Leitura). Olhe à esquerda.', unlocked: false },
+                { id: 't2', text: 'Contorne o totem digital e veja a pequena etiqueta na lateral dele.', unlocked: false }
+              ],
+              expectedAnswer: 'APEK',
+              acceptedAnswers: ['APEK'],
+              photoLabel: 'L2 • Etiqueta lateral no totem em frente à Leitura (APEK)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            }
+          },
+
+          M3: {
+            id: 'M3',
+            stoneName: 'Tempo',
+            stoneColor: '#10B981',
+            track: 'GAMMA',
+            trackName: 'Trilha Gamma • M3 → M6',
+            nextMissionId: 'M6',
+            codeName: 'Joia do Tempo • Fenda & Palco',
+            floorsSummary: 'L1 → L3',
+            zoneTag: 'Piso L1 (Bagaggio / Tapume) → Piso L3 (Fofíssimo Café / Zucco)',
+            status: 'liberated',
+            currentPart: 1,
+            keyPassword: 'TEATRO',
+            startedAt: null,
+            completedAt: null,
+            part1: {
+              title: 'Parte 1 • L1',
+              clue: 'Literalmente no tema do Assalto no Tempo: os Vingadores precisaram de malas e estojos resistentes para transportar as Joias do Infinito. Encontre o ponto especializado nesse equipamento e siga três espaços para o lado.',
+              complementaryTips: [
+                { id: 't1', text: 'A partir da Bagaggio, olhe 3 casas à direita (ao lado da Simple Organic).', unlocked: false },
+                { id: 't2', text: 'No tapume bege está escrito "EM...", pegue só a segunda palavra.', unlocked: false }
+              ],
+              expectedAnswer: 'BREVE',
+              acceptedAnswers: ['BREVE'],
+              photoLabel: 'L1 • Tapume bege 3 lojas à direita da Bagaggio (BREVE)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            },
+            part2: {
+              title: 'Parte 2 • L3',
+              clue: 'O sinal salta para outro nível no mapa, onde o aroma de grãos torrados encontra uma mesa digna de celebração em família. Nesse ponto, Loki ficaria entretido com uma farsa dramática para enganar Asgard.',
+              complementaryTips: [
+                { id: 't1', text: 'Referência: onde repor a cafeína (Fofíssimo Café, em frente à Trattoria Zucco).', unlocked: false },
+                { id: 't2', text: 'Totem branco em pé diante da cafeteria: 1ª palavra ao lado da seta à direita.', unlocked: false }
+              ],
+              expectedAnswer: 'TEATRO',
+              acceptedAnswers: ['TEATRO'],
+              photoLabel: 'L3 • Totem de sinalização em frente ao Fofíssimo Café (TEATRO)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            }
+          },
+
+          M4: {
+            id: 'M4',
+            stoneName: 'Poder',
+            stoneColor: '#C084FC',
+            track: 'ALPHA',
+            trackName: 'Trilha Alpha • M1 → M4',
+            nextMissionId: null,
+            codeName: 'Joia do Poder • S.H.I.E.L.D. & Metal',
+            floorsSummary: 'L2 → L3',
+            zoneTag: 'Piso L2 (LIVE! / Maria Filó) → Piso L3 (Jump Lab)',
+            status: 'locked',
+            currentPart: 1,
+            keyPassword: 'GOLD',
+            startedAt: null,
+            completedAt: null,
+            part1: {
+              title: 'Parte 1 • L2',
+              clue: 'Mais uma peça do plano copia-e-cola do Assalto no Tempo: no setor demarcado no mapa, tem um lugar onde talvez o Nick Fury encontrasse coisas úteis para o dia a dia e para missões; o que você busca está guardado com a sua braço-direito da S.H.I.E.L.D.',
+              complementaryTips: [
+                { id: 't1', text: 'Comece pela loja de artigos esportivos (LIVE!) e olhe a vizinha à esquerda.', unlocked: false },
+                { id: 't2', text: 'A barata diz que tem sete saias desse material (2ª palavra de Maria Filó).', unlocked: false }
+              ],
+              expectedAnswer: 'FILO',
+              acceptedAnswers: ['FILO', 'FILÓ'],
+              photoLabel: 'L2 • Loja Maria Filó à esquerda da LIVE! (FILO)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            },
+            part2: {
+              title: 'Parte 2 • L3',
+              clue: 'Mude para o novo nível indicado no radar. Assim como Bruce Banner e Tony Stark passavam madrugadas no laboratório buscando o elemento mais valioso para virar o jogo, encontre esse lugar no setor e busque o metal mais precioso ali.',
+              complementaryTips: [
+                { id: 't1', text: 'Presente de Natal no laboratório que não dá pra pular (Jump Lab).', unlocked: false },
+                { id: 't2', text: 'Cartaz laranja "Natal Pátio": categoria intermediária entre prata e platina.', unlocked: false }
+              ],
+              expectedAnswer: 'GOLD',
+              acceptedAnswers: ['GOLD', 'OURO'],
+              photoLabel: 'L3 • Cartaz Natal Pátio no Jump Lab (GOLD)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            }
+          },
+
+          M5: {
+            id: 'M5',
+            stoneName: 'Realidade',
+            stoneColor: '#EF4444',
+            track: 'BETA',
+            trackName: 'Trilha Beta • M2 → M5',
+            nextMissionId: null,
+            codeName: 'Joia da Realidade • Quarteto & Horizonte',
+            floorsSummary: 'L2 → L3 (vista p/ L2)',
+            zoneTag: 'Piso L2 (Riachuelo) → Piso L3 (Sacada Estripulia → L2)',
+            status: 'locked',
+            currentPart: 1,
+            keyPassword: 'SWAROVSKI',
+            startedAt: null,
+            completedAt: null,
+            part1: {
+              title: 'Parte 1 • L2',
+              clue: 'Para encarar o Destino no embalo do Assalto no Tempo, procure umas roupas novas antes — o lugar que ajuda nisso é um bom ponto de referência e ali perto você já acha o que procura.',
+              complementaryTips: [
+                { id: 't1', text: 'Referência: Riachuelo. Olhe logo à direita e dê uma esticada.', unlocked: false },
+                { id: 't2', text: 'Sobrenome do líder da família mais famosa da Marvel (Reed Richards).', unlocked: false }
+              ],
+              expectedAnswer: 'RICHARDS',
+              acceptedAnswers: ['RICHARDS'],
+              photoLabel: 'L2 • Loja à direita da Riachuelo (RICHARDS)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            },
+            part2: {
+              title: 'Parte 2 • L3 → L2',
+              clue: 'Avance para o outro nível demarcado no radar, até o ponto onde Scott Lang poderia encolher e ter um arsenal de miniaturas. Como o Guardião Vermelho vigiando o horizonte russo, vá até a borda aberta ao lado e olhe para baixo.',
+              complementaryTips: [
+                { id: 't1', text: 'Referência: Estripulia; vá até a sacada ao lado e olhe para o andar de baixo.', unlocked: false },
+                { id: 't2', text: 'Nome de 9 letras na joalheria visível do L3 para o L2.', unlocked: false }
+              ],
+              expectedAnswer: 'SWAROVSKI',
+              acceptedAnswers: ['SWAROVSKI'],
+              photoLabel: 'L3 → L2 • Vista da sacada ao lado da Estripulia (SWAROVSKI)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            }
+          },
+
+          M6: {
+            id: 'M6',
+            stoneName: 'Alma',
+            stoneColor: '#F97316',
+            track: 'GAMMA',
+            trackName: 'Trilha Gamma • M3 → M6',
+            nextMissionId: null,
+            codeName: 'Joia da Alma • Ragnarok & Estalo',
+            floorsSummary: 'L1 → L3',
+            zoneTag: 'Piso L1 (Outback / Óticas) → Piso L3 (Árvore Central)',
+            status: 'locked',
+            currentPart: 1,
+            keyPassword: 'ESTRELA',
+            startedAt: null,
+            completedAt: null,
+            part1: {
+              title: 'Parte 1 • L1',
+              clue: 'Antes do golpe final para fechar a coleção do Assalto no Tempo, o radar exige um retorno a outro nível do mapa, na extremidade onde Thor foi arremessado em Ragnarok. Vire sua atenção para o lugar útil ao Ciclope.',
+              complementaryTips: [
+                { id: 't1', text: 'Restaurante com pão de graça (Outback) — olhe em frente.', unlocked: false },
+                { id: 't2', text: 'Óticas Carol: nome da mulher da força aérea.', unlocked: false }
+              ],
+              expectedAnswer: 'CAROL',
+              acceptedAnswers: ['CAROL'],
+              photoLabel: 'L1 • Óticas Carol em frente ao Outback (CAROL)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            },
+            part2: {
+              title: 'Parte 2 • L3 (Final)',
+              clue: 'Volte ao nível de convergência onde todas as rotas se cruzam. Como Groot e Thor em Nidavellir, olhe para a imensa estrutura no vão central entre as escadas rolantes: aquilo que coroa tudo é o que você busca para dar o estalo.',
+              complementaryTips: [
+                { id: 't1', text: 'Tudo ao redor é referência e o que você procura é o que mais brilha no topo.', unlocked: false },
+                { id: 't2', text: 'Objeto dourado no topo da grande árvore central (7 letras).', unlocked: false }
+              ],
+              expectedAnswer: 'ESTRELA',
+              acceptedAnswers: ['ESTRELA'],
+              photoLabel: 'L3 • Topo da árvore de Natal central (ESTRELA)',
+              answerReleasedByAdmin: false,
+              completed: false,
+              wrongAttempts: 0,
+              totalAttempts: 0,
+              cooldownUntil: null,
+              lastTipTickAt: null
+            }
+          }
+        }
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.missions && parsed.missions.M1 && parsed.params) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar localStorage:', e);
+      }
+      return createFreshInitialState();
+    }
+
+    let state = loadInitialState();
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloneData(state)));
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    function resetPrototypeState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      showTestHelperInMission = false;
+      adminSection = 'stats';
+      snapJustTriggered = false;
+      state = createFreshInitialState();
+      persistState();
+      showToast('Moldes resetados. Repita o Assalto no Tempo: M1–M3 prontas.', 'emerald');
+      render();
+    }
+
+    function showToast(message, tone = 'emerald') {
+      const toast = document.getElementById('device-toast');
+      if (!toast) return;
+      const styles = {
+        emerald: 'bg-surface-card border-accent-primary text-emerald-200',
+        amber: 'bg-surface-card border-accent-warn text-amber-200',
+        crimson: 'bg-surface-card border-accent-danger text-red-200',
+      };
+      toast.className = `mx-3 mt-2 px-3 py-2 rounded-xl border text-xs font-medium z-30 ${styles[tone] || styles.emerald}`;
+      toast.innerHTML = `<div class="flex items-center justify-between gap-2"><span>${escapeHtml(message)}</span><button type="button" onclick="hideToast()" class="font-code text-[10px] opacity-75">OK</button></div>`;
+      toast.classList.remove('hidden');
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(hideToast, 3400);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('device-toast');
+      if (toast) toast.classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMMSS(totalSeconds) {
+      const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getActivePart(mission) {
+      return mission.currentPart === 2 ? mission.part2 : mission.part1;
+    }
+
+    function isTimeEscalated(mission) {
+      if (state.params.infiniteAttemptsOverride) return true;
+      if (!mission.startedAt) return false;
+      const elapsedSec = (Date.now() - mission.startedAt) / 1000;
+      return elapsedSec >= Math.max(10, Number(state.params.timeEscalationSeconds) || 900);
+    }
+
+    function isInCooldown(mission, part, now = Date.now()) {
+      if (isTimeEscalated(mission)) return false;
+      return Boolean(part.cooldownUntil && now < part.cooldownUntil);
+    }
+
+    function getCompletedCount() {
+      return Object.values(state.missions).filter((m) => m.status === 'completed').length;
+    }
+
+    function toggleViewportMode() {
+      state.viewportExpanded = !state.viewportExpanded;
+      persistState();
+      applyViewportMode();
+    }
+
+    function applyViewportMode() {
+      const shell = document.getElementById('mobile-device-shell');
+      const label = document.getElementById('label-viewport-mode');
+      if (!shell || !label) return;
+      if (state.viewportExpanded) {
+        shell.classList.remove('max-w-[420px]', 'min-h-[740px]', 'max-h-[860px]', 'rounded-[34px]');
+        shell.classList.add('w-full', 'max-w-4xl', 'min-h-[80vh]', 'rounded-2xl');
+        label.textContent = 'Modo Expandido';
+      } else {
+        shell.classList.remove('w-full', 'max-w-4xl', 'min-h-[80vh]', 'rounded-2xl');
+        shell.classList.add('max-w-[420px]', 'min-h-[740px]', 'max-h-[860px]', 'rounded-[34px]');
+        label.textContent = 'Modo Celular';
+      }
+    }
+
+    function navigateTo(screen) {
+      const valid = ['hub', 'mission', 'login', 'admin'];
+      state.currentScreen = valid.includes(screen) ? screen : 'hub';
+      persistState();
+      render();
+    }
+
+    function openAdminTab() {
+      navigateTo(state.isAdminAuthenticated ? 'admin' : 'login');
+    }
+
+    function startMission(missionId) {
+      const mission = state.missions[missionId];
+      if (!mission) return;
+      if (mission.status === 'locked') {
+        showToast(`${missionId} bloqueada. Conclua a missão anterior da trilha.`, 'amber');
+        return;
+      }
+      const now = Date.now();
+      state.operationStarted = true;
+      if (!state.operationStartedAt) state.operationStartedAt = now;
+      if (!mission.startedAt) mission.startedAt = now;
+      const part = getActivePart(mission);
+      if (!part.lastTipTickAt) part.lastTipTickAt = now;
+      if (mission.status === 'liberated') mission.status = 'active';
+      state.selectedMissionId = missionId;
+      state.currentScreen = 'mission';
+      showTestHelperInMission = false;
+      persistState();
+      render();
+    }
+
+    function selectMissionInView(missionId) {
+      const mission = state.missions[missionId];
+      if (!mission) return;
+      if (mission.status === 'locked') {
+        showToast(`${missionId} ainda está bloqueada.`, 'amber');
+        return;
+      }
+      if (mission.status === 'liberated') {
+        startMission(missionId);
+        return;
+      }
+      const part = getActivePart(mission);
+      if (!part.lastTipTickAt) part.lastTipTickAt = Date.now();
+      state.selectedMissionId = missionId;
+      state.currentScreen = 'mission';
+      persistState();
+      render();
+    }
+
+    function toggleTestPasswordHelper(missionId) {
+      showTestHelperInMission = !showTestHelperInMission;
+      render();
+      if (showTestHelperInMission) {
+        const mission = state.missions[missionId];
+        const part = mission ? getActivePart(mission) : null;
+        const input = document.getElementById('password-input');
+        if (input && part) {
+          input.value = part.expectedAnswer;
+          input.focus();
+        }
+      }
+    }
+
+    function fillTestPasswordNow(missionId) {
+      const mission = state.missions[missionId];
+      const part = mission ? getActivePart(mission) : null;
+      const input = document.getElementById('password-input');
+      if (input && part) {
+        input.value = part.expectedAnswer;
+        input.focus();
+      }
+    }
+
+    function normalizeCode(text) {
+      return String(text || '')
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Z0-9-]/g, '')
+        .trim();
+    }
+
+    function submitMissionPassword(missionId) {
+      const mission = state.missions[missionId];
+      if (!mission || mission.status === 'locked' || mission.status === 'completed') return;
+
+      if (mission.status === 'liberated') {
+        mission.status = 'active';
+        mission.startedAt = mission.startedAt || Date.now();
+      }
+
+      const part = getActivePart(mission);
+      if (part.completed) return;
+
+      const now = Date.now();
+      if (isInCooldown(mission, part, now)) {
+        showToast('Em cooldown. Aguarde o cronômetro.', 'crimson');
+        return;
+      }
+
+      const input = document.getElementById('password-input');
+      const typed = input ? input.value.trim() : '';
+      if (!typed) {
+        showToast('Digite uma senha para validar.', 'amber');
+        return;
+      }
+
+      const normTyped = normalizeCode(typed);
+      const matched = part.acceptedAnswers.some((ans) => normalizeCode(ans) === normTyped);
+      part.totalAttempts += 1;
+
+      if (matched) {
+        part.completed = true;
+        part.cooldownUntil = null;
+        showTestHelperInMission = false;
+
+        if (mission.currentPart === 1) {
+          mission.currentPart = 2;
+          mission.part2.lastTipTickAt = now;
+          persistState();
+          showToast(`Parte 1 concluída! Parte 2 de ${mission.id} liberada.`, 'emerald');
+          render();
+        } else {
+          mission.status = 'completed';
+          mission.completedAt = now;
+          if (!state.finalConsolidation.submittedKeys[mission.id]) {
+            state.finalConsolidation.submittedKeys[mission.id] = mission.keyPassword;
+          }
+          if (mission.nextMissionId && state.missions[mission.nextMissionId]) {
+            const nextM = state.missions[mission.nextMissionId];
+            if (nextM.status === 'locked') {
+              nextM.status = 'liberated';
+              nextM.part1.lastTipTickAt = now;
+            }
+          }
+          persistState();
+          const done = getCompletedCount();
+          showToast(
+            done === 6
+              ? `Joia da ${mission.stoneName} encaixada! 6/6 moldes prontos para o estalo.`
+              : `Joia da ${mission.stoneName} encaixou no molde (${mission.id})!`,
+            'emerald'
+          );
+          render();
+        }
+      } else {
+        part.wrongAttempts += 1;
+
+        if (part.wrongAttempts >= Math.max(1, Number(state.params.autoTipAttemptsThreshold) || 10)) {
+          const nextTip = part.complementaryTips.find((t) => !t.unlocked);
+          if (nextTip) {
+            nextTip.unlocked = true;
+            part.lastTipTickAt = now;
+            showToast('Limite de erros atingido: próxima dica liberada.', 'amber');
+          }
+        }
+
+        const perCd = Math.max(1, Number(state.params.attemptsPerCooldown) || 2);
+        if (!isTimeEscalated(mission) && part.wrongAttempts % perCd === 0) {
+          const cdSec = Math.max(10, Number(state.params.cooldownSeconds) || 120);
+          part.cooldownUntil = now + cdSec * 1000;
+          showToast(`Cooldown de ${Math.round(cdSec / 60)} min ativado após ${perCd} erros.`, 'crimson');
+        } else {
+          showToast('Senha incorreta. Tente novamente.', 'amber');
+        }
+
+        persistState();
+        render();
+      }
+    }
+
+    function autofillConsolidationKeys() {
+      ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].forEach((id) => {
+        const m = state.missions[id];
+        if (m && m.status === 'completed') {
+          state.finalConsolidation.submittedKeys[id] = m.keyPassword;
+          const el = document.getElementById(`consol-key-${id}`);
+          if (el) el.value = m.keyPassword;
+        }
+      });
+      state.finalConsolidation.validationError = '';
+      persistState();
+      showToast('Chaves das 6 joias preenchidas.', 'emerald');
+    }
+
+    function submitFinalSixKeysConsolidation() {
+      if (getCompletedCount() < 6) {
+        showToast('Complete as 6 joias nos moldes primeiro.', 'amber');
+        return;
+      }
+
+      const ids = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+      const mismatches = [];
+
+      ids.forEach((id) => {
+        const el = document.getElementById(`consol-key-${id}`);
+        const val = el ? el.value.trim() : (state.finalConsolidation.submittedKeys[id] || '');
+        state.finalConsolidation.submittedKeys[id] = val;
+        if (normalizeCode(val) !== normalizeCode(state.missions[id].keyPassword)) {
+          mismatches.push(id);
+        }
+      });
+
+      if (mismatches.length > 0) {
+        state.finalConsolidation.validationError = `Verifique: ${mismatches.join(', ')}.`;
+        persistState();
+        showToast(state.finalConsolidation.validationError, 'crimson');
+        render();
+        return;
+      }
+
+      state.finalConsolidation.validationError = '';
+      state.finalConsolidation.redemptionReleased = true;
+      state.finalConsolidation.releasedAt = Date.now();
+      snapJustTriggered = true;
+      persistState();
+      showToast('ESTALO DISPARADO! Código de resgate liberado.', 'emerald');
+      render();
+    }
+
+    // Admin actions
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('admin-username')?.value.trim() || '';
+      const p = document.getElementById('admin-password')?.value.trim() || '';
+      if (!u || !p) {
+        showToast('Preencha usuário e senha.', 'amber');
+        return;
+      }
+      state.adminUser = u;
+      state.isAdminAuthenticated = true;
+      state.currentScreen = 'admin';
+      adminSection = 'stats';
+      persistState();
+      showToast(`Bem-vindo, ${u}.`, 'emerald');
+      render();
+    }
+
+    function fillAdminDemoCredentials() {
+      const u = document.getElementById('admin-username');
+      const p = document.getElementById('admin-password');
+      if (u) u.value = 'admin';
+      if (p) p.value = 'tva2026';
+    }
+
+    function logoutAdmin() {
+      state.isAdminAuthenticated = false;
+      state.currentScreen = 'hub';
+      persistState();
+      render();
+    }
+
+    function switchAdminSection(sec) {
+      adminSection = sec;
+      render();
+    }
+
+    function adminReleaseAllNow() {
+      const now = Date.now();
+      state.operationStarted = true;
+      state.operationStartedAt = state.operationStartedAt || now;
+      ['M1', 'M2', 'M3'].forEach((id) => {
+        if (state.missions[id]?.status === 'locked') {
+          state.missions[id].status = 'liberated';
+        }
+      });
+      persistState();
+      showToast('M1, M2 e M3 liberadas.', 'emerald');
+      render();
+    }
+
+    function adminSaveAlert() {
+      const input = document.getElementById('admin-alert-input');
+      state.globalAlert = input ? input.value.trim() : '';
+      persistState();
+      showToast('Aviso global atualizado.', 'emerald');
+      render();
+    }
+
+    function adminSaveParameters() {
+      const tipInt = parseInt(document.getElementById('cfg-tip-interval')?.value, 10);
+      const attCd = parseInt(document.getElementById('cfg-att-cooldown')?.value, 10);
+      const cdSec = parseInt(document.getElementById('cfg-cooldown-sec')?.value, 10);
+      const autoTip = parseInt(document.getElementById('cfg-autotip-att')?.value, 10);
+      const escSec = parseInt(document.getElementById('cfg-escalation-sec')?.value, 10);
+      const relTime = document.getElementById('cfg-release-time')?.value;
+      const infToggle = Boolean(document.getElementById('cfg-infinite-toggle')?.checked);
+
+      if (!Number.isNaN(tipInt) && tipInt >= 10) state.params.complementaryTipIntervalSec = tipInt;
+      if (!Number.isNaN(attCd) && attCd >= 1) state.params.attemptsPerCooldown = attCd;
+      if (!Number.isNaN(cdSec) && cdSec >= 10) state.params.cooldownSeconds = cdSec;
+      if (!Number.isNaN(autoTip) && autoTip >= 1) state.params.autoTipAttemptsThreshold = autoTip;
+      if (!Number.isNaN(escSec) && escSec >= 30) state.params.timeEscalationSeconds = escSec;
+      if (relTime) state.releaseTimeLabel = relTime;
+      state.params.infiniteAttemptsOverride = infToggle;
+
+      persistState();
+      showToast('Parâmetros salvos.', 'emerald');
+      render();
+    }
+
+    function adminToggleAnswerPhoto(missionId) {
+      const m = state.missions[missionId];
+      if (!m) return;
+      if (m.status === 'locked') {
+        m.status = 'active';
+        m.startedAt = m.startedAt || Date.now();
+      }
+      const part = getActivePart(m);
+      if (!part.lastTipTickAt) part.lastTipTickAt = Date.now();
+      part.answerReleasedByAdmin = !part.answerReleasedByAdmin;
+      persistState();
+      showToast(
+        part.answerReleasedByAdmin ? `Resposta + Foto liberada em ${missionId}.` : `Resposta + Foto ocultada em ${missionId}.`,
+        'amber'
+      );
+      render();
+    }
+
+    function adminForceComplete(missionId) {
+      const m = state.missions[missionId];
+      if (!m) return;
+      const now = Date.now();
+      m.startedAt = m.startedAt || now - 30000;
+      m.completedAt = now;
+      m.part1.completed = true;
+      m.part1.cooldownUntil = null;
+      m.part2.completed = true;
+      m.part2.cooldownUntil = null;
+      m.currentPart = 2;
+      m.status = 'completed';
+
+      if (!state.finalConsolidation.submittedKeys[m.id]) {
+        state.finalConsolidation.submittedKeys[m.id] = m.keyPassword;
+      }
+      if (m.nextMissionId && state.missions[m.nextMissionId]?.status === 'locked') {
+        state.missions[m.nextMissionId].status = 'liberated';
+        state.missions[m.nextMissionId].part1.lastTipTickAt = now;
+      }
+      persistState();
+      showToast(`Joia da ${m.stoneName} encaixada (${m.id}).`, 'emerald');
+      render();
+    }
+
+    function adminResetAttemptsAndCooldown(missionId) {
+      const m = state.missions[missionId];
+      if (!m) return;
+      [m.part1, m.part2].forEach((p) => {
+        p.wrongAttempts = 0;
+        p.totalAttempts = 0;
+        p.cooldownUntil = null;
+      });
+      persistState();
+      showToast(`Tentativas e cooldown resetados em ${missionId}.`, 'emerald');
+      render();
+    }
+
+    function renderRadarSvg(mission, expanded = false) {
+      const h = expanded ? 'h-56' : 'h-28';
+      const stroke = mission.status === 'completed' ? mission.stoneColor : '#38BDF8';
+      return `
+        <div class="w-full ${h} bg-[#080C0A] rounded-xl overflow-hidden border border-surface-line">
+          <svg viewBox="0 0 400 150" class="w-full h-full">
+            <rect x="0" y="0" width="400" height="150" fill="#080C0A" />
+            <rect x="20" y="22" width="145" height="42" rx="4" fill="#121815" stroke="#24302A" />
+            <rect x="205" y="22" width="175" height="42" rx="4" fill="#121815" stroke="#24302A" />
+            <rect x="20" y="86" width="135" height="42" rx="4" fill="#121815" stroke="#24302A" />
+            <rect x="195" y="86" width="185" height="42" rx="4" fill="#121815" stroke="#24302A" />
+            <circle cx="292" cy="43" r="34" fill="${stroke}" fill-opacity="0.14" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="292" cy="43" r="5" fill="${stroke}" />
+            <circle cx="88" cy="107" r="5" fill="#F59E0B" />
+            <line x1="88" y1="107" x2="292" y2="43" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6" />
+            <text x="14" y="14" fill="#A3B1AA" font-size="8" font-family="JetBrains Mono, monospace">
+              ${escapeHtml(mission.zoneTag)}
+            </text>
+            <text x="252" y="98" fill="${stroke}" font-size="7.5" font-weight="bold" font-family="JetBrains Mono, monospace">
+              ALVO PRINCIPAL
+            </text>
+            <text x="56" y="139" fill="#FBBF24" font-size="7.5" font-family="JetBrains Mono, monospace">
+              PONTO APOIO
+            </text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function openRadarModal(missionId) {
+      const m = state.missions[missionId];
+      if (!m) return;
+      document.getElementById('modal-radar-floor').textContent = `${m.id} • Joia: ${m.stoneName} • ${m.floorsSummary}`;
+      document.getElementById('modal-radar-title').textContent = m.codeName;
+      document.getElementById('modal-radar-svg-wrap').innerHTML = renderRadarSvg(m, true);
+      document.getElementById('modal-radar-caption').textContent = m.zoneTag;
+      const modal = document.getElementById('radar-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRadarModal() {
+      const modal = document.getElementById('radar-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderEvidenceCard(part) {
+      return `
+        <div class="rounded-xl border border-accent-primary/40 bg-surface-card p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-code font-bold uppercase text-accent-primary">
+              EVIDÊNCIA &amp; RESPOSTA
+            </span>
+            <span class="text-xs font-code font-bold text-white bg-surface-base px-2 py-0.5 rounded border border-surface-line">
+              ${escapeHtml(part.expectedAnswer)}
+            </span>
+          </div>
+          <p class="text-[11px] font-code text-neutral-300">${escapeHtml(part.photoLabel)}</p>
+        </div>
+      `;
+    }
+
+    function renderFinalConsolidationSection(completedCount) {
+      const flashClass = snapJustTriggered ? 'snap-flash' : '';
+      snapJustTriggered = false;
+
+      if (state.finalConsolidation.redemptionReleased) {
+        return `
+          <div class="rounded-2xl border border-accent-primary bg-accent-primarySoft p-3.5 space-y-2 ${flashClass}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-code font-bold uppercase text-accent-primary">
+                ✦ ESTALO CONCLUÍDO • 6 JOIAS ATIVAS
+              </span>
+              <span class="text-[10px] font-code font-bold px-2 py-0.5 rounded-full bg-accent-primary text-surface-base">
+                LIBERADO
+              </span>
+            </div>
+            <div class="bg-surface-base border border-accent-primary/35 rounded-xl p-2.5">
+              <div class="text-[10px] font-code text-neutral-400">CÓDIGO DE RESGATE</div>
+              <div class="text-sm font-code font-bold text-accent-primary mt-0.5">
+                ${escapeHtml(state.finalRedemption.redemptionCode)}
+              </div>
+            </div>
+            <p class="text-xs text-neutral-200 leading-snug">
+              ${escapeHtml(state.finalRedemption.pickupGuidance)}
+            </p>
+          </div>
+        `;
+      }
+
+      if (completedCount < 6) {
+        return `
+          <div class="rounded-2xl border border-surface-line bg-surface-raised p-3 flex items-center justify-between gap-2">
+            <div class="text-xs text-neutral-400">
+              Preencha os 6 moldes com as Joias para dar o estalo e liberar o resgate.
+            </div>
+            <span class="text-xs font-code font-bold text-accent-warn shrink-0">${completedCount}/6</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rounded-2xl border border-accent-warn/55 bg-surface-raised p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-code font-bold uppercase text-accent-warn">
+              6 JOIAS PRONTAS • CONFIRME PARA O ESTALO
+            </span>
+            <button
+              type="button"
+              onclick="autofillConsolidationKeys()"
+              class="px-2 py-1 rounded-lg bg-surface-card hover:bg-surface-hover text-accent-info border border-surface-line font-code text-[10px] font-semibold"
+            >
+              Preencher chaves
+            </button>
+          </div>
+
+          ${state.finalConsolidation.validationError ? `
+            <div class="rounded-xl bg-accent-dangerSoft border border-accent-danger/40 px-2.5 py-1.5 text-[11px] font-code text-red-200">
+              ${escapeHtml(state.finalConsolidation.validationError)}
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-3 gap-2">
+            ${['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].map((id) => `
+              <div>
+                <label for="consol-key-${id}" class="block text-[9px] font-code text-neutral-400 mb-0.5">
+                  ${id} (${escapeHtml(state.missions[id].stoneName)})
+                </label>
+                <input
+                  id="consol-key-${id}"
+                  type="text"
+                  value="${escapeHtml(state.finalConsolidation.submittedKeys[id] || '')}"
+                  placeholder="${escapeHtml(state.missions[id].keyPassword)}"
+                  class="w-full bg-surface-base border border-surface-line focus:border-accent-primary rounded-lg px-2 py-1.5 text-xs font-code text-white uppercase outline-none"
+                />
+              </div>
+            `).join('')}
+          </div>
+
+          <button
+            type="button"
+            onclick="submitFinalSixKeysConsolidation()"
+            class="w-full py-2.5 rounded-xl bg-accent-warn hover:bg-amber-400 text-surface-base font-code text-xs font-bold uppercase transition"
+          >
+            DAR O ESTALO &amp; LIBERAR RESGATE
+          </button>
+        </div>
+      `;
+    }
+
+    // HUB Screen with 6 Gauntlet Stone Molds + Snap Redemption + Tracks
+    function renderHubScreen() {
+      const completedCount = getCompletedCount();
+      const elapsedSec = state.operationStartedAt ? Math.floor((Date.now() - state.operationStartedAt) / 1000) : 0;
+
+      const tracks = [
+        { label: 'Trilha 1 → 4', ids: ['M1', 'M4'] },
+        { label: 'Trilha 2 → 5', ids: ['M2', 'M5'] },
+        { label: 'Trilha 3 → 6', ids: ['M3', 'M6'] },
+      ];
+
+      return `
+        <!-- Header Summary -->
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-code uppercase text-accent-primary font-semibold">ASSALTO NO TEMPO • VS. DOOM</span>
+              <h1 class="text-base font-extrabold text-white">PROTOCOLO DOOMSDAY</h1>
+            </div>
+            <div class="flex items-center gap-3 text-right font-code">
+              <div>
+                <div class="text-[9px] text-neutral-400">TEMPO</div>
+                <div id="hub-elapsed-timer" class="text-xs font-bold text-white">${formatMMSS(elapsedSec)}</div>
+              </div>
+              <div>
+                <div class="text-[9px] text-neutral-400">JOIAS</div>
+                <div class="text-xs font-bold text-accent-primary">${completedCount}/6</div>
+              </div>
+            </div>
+          </div>
+
+          ${state.globalAlert ? `
+            <div class="rounded-xl bg-accent-warnSoft border border-accent-warn/30 px-3 py-2 text-xs text-amber-100 leading-snug">
+              ${escapeHtml(state.globalAlert)}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Final Snap & Redemption -->
+        ${renderFinalConsolidationSection(completedCount)}
+
+        <!-- 6 Stone Molds (Empty Molds -> Filled Stones on Completion) -->
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-code font-bold uppercase text-neutral-300">MOLDES DAS 6 JOIAS</span>
+            <span class="text-[10px] font-code text-neutral-400">
+              ${completedCount === 6 ? 'Manopla completa' : `${completedCount} de 6 encaixadas`}
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            ${['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].map((id) => {
+              const m = state.missions[id];
+              const done = m.status === 'completed';
+              const canOpen = m.status !== 'locked';
+              return `
+                <button
+                  type="button"
+                  onclick="${canOpen ? `selectMissionInView('${id}')` : `showToast('Molde ${id} (${m.stoneName}) aguarda a etapa anterior.', 'amber')`}"
+                  class="rounded-xl p-2 text-left border transition ${
+                    done
+                      ? 'bg-surface-card border-accent-primary/50'
+                      : 'bg-surface-base/80 border-dashed border-surface-line'
+                  }"
+                >
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-code font-bold text-neutral-300">${escapeHtml(m.stoneName)}</span>
+                    <span
+                      class="h-3 w-3 rounded-full shrink-0 ${done ? '' : 'border border-dashed border-neutral-500'}"
+                      style="${done ? `background-color: ${m.stoneColor}; box-shadow: 0 0 8px ${m.stoneColor}88;` : ''}"
+                    ></span>
+                  </div>
+                  <div class="mt-1 font-code text-[11px] font-bold truncate ${
+                    done ? 'text-white' : 'text-neutral-500'
+                  }">
+                    ${done ? escapeHtml(m.keyPassword) : `Molde ${id}`}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- 3 Parallel Tracks -->
+        <div class="space-y-2.5">
+          ${tracks.map((t) => `
+            <div class="rounded-2xl bg-surface-raised border border-surface-line p-3 space-y-2">
+              <div class="text-[11px] font-code font-bold text-neutral-300">${escapeHtml(t.label)}</div>
+              ${renderMissionRowInHub(state.missions[t.ids[0]])}
+              ${renderMissionRowInHub(state.missions[t.ids[1]])}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderMissionRowInHub(m) {
+      const isLiberated = m.status === 'liberated';
+      const isActive = m.status === 'active';
+      const isCompleted = m.status === 'completed';
+
+      let actionBtn = '';
+      if (isLiberated) {
+        actionBtn = `
+          <button
+            type="button"
+            onclick="startMission('${m.id}')"
+            class="px-3 py-1.5 rounded-xl bg-accent-primary hover:bg-emerald-400 text-surface-base font-code text-[11px] font-bold transition shrink-0"
+          >
+            Iniciar
+          </button>
+        `;
+      } else if (isActive) {
+        actionBtn = `
+          <button
+            type="button"
+            onclick="selectMissionInView('${m.id}')"
+            class="px-3 py-1.5 rounded-xl bg-accent-infoSoft hover:bg-sky-500/25 text-accent-info border border-accent-info/40 font-code text-[11px] font-semibold transition shrink-0"
+          >
+            P${m.currentPart}/2
+          </button>
+        `;
+      } else if (isCompleted) {
+        actionBtn = `
+          <button
+            type="button"
+            onclick="selectMissionInView('${m.id}')"
+            class="px-2.5 py-1 rounded-lg bg-accent-primarySoft text-accent-primary font-code text-[10px] font-bold shrink-0"
+          >
+            Encaixada
+          </button>
+        `;
+      } else {
+        actionBtn = `
+          <span class="px-2.5 py-1 rounded-lg bg-surface-base text-neutral-500 border border-surface-line font-code text-[10px] shrink-0">
+            Bloqueada
+          </span>
+        `;
+      }
+
+      return `
+        <div class="rounded-xl bg-surface-card border border-surface-line px-3 py-2 flex items-center justify-between gap-2 ${
+          m.status === 'locked' ? 'opacity-60' : ''
+        }">
+          <div class="min-w-0 flex items-center gap-2">
+            <span
+              class="h-2.5 w-2.5 rounded-full shrink-0 ${isCompleted ? '' : 'border border-neutral-500'}"
+              style="${isCompleted ? `background-color: ${m.stoneColor};` : ''}"
+            ></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-code text-xs font-bold text-white">${m.id}</span>
+                <span class="text-xs font-medium text-neutral-200 truncate">Joia: ${escapeHtml(m.stoneName)}</span>
+              </div>
+              <div class="text-[10px] font-code text-neutral-400 mt-0.5">${escapeHtml(m.floorsSummary)}</div>
+            </div>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }
+
+    // MISSION Screen
+    function renderMissionScreen() {
+      const mission = state.missions[state.selectedMissionId] || state.missions.M1;
+
+      if (mission.status === 'locked') {
+        return `
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('hub')" class="px-3 py-1.5 rounded-xl text-xs font-code bg-surface-raised text-neutral-200 border border-surface-line">
+              ← Hub
+            </button>
+            <span class="text-[11px] font-code text-accent-warn">${mission.id} bloqueada</span>
+          </div>
+          <div class="rounded-2xl bg-surface-raised border border-surface-line p-4 text-center space-y-2.5 mt-4">
+            <p class="text-xs text-neutral-300">Conclua a missão anterior da ${escapeHtml(mission.trackName)} para liberar a Joia da ${escapeHtml(mission.stoneName)}.</p>
+            <button type="button" onclick="navigateTo('hub')" class="px-4 py-2 rounded-xl bg-accent-primary text-surface-base font-code text-xs font-bold">
+              Voltar ao Hub
+            </button>
+          </div>
+        `;
+      }
+
+      if (mission.status === 'liberated') {
+        return `
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="navigateTo('hub')" class="px-3 py-1.5 rounded-xl text-xs font-code bg-surface-raised text-neutral-200 border border-surface-line">
+              ← Hub
+            </button>
+            <span class="text-[11px] font-code text-accent-primary">${escapeHtml(mission.floorsSummary)}</span>
+          </div>
+          <div class="rounded-2xl bg-surface-raised border border-surface-line p-4 space-y-3 mt-2">
+            <div class="text-[10px] font-code uppercase text-accent-primary">${escapeHtml(mission.trackName)}</div>
+            <h1 class="text-base font-extrabold text-white">${mission.id} • Joia da ${escapeHtml(mission.stoneName)}</h1>
+            <p class="text-xs text-neutral-300 leading-relaxed">
+              Toque em Iniciar para abrir o mapa e começar a contagem de dicas complementares (${state.params.complementaryTipIntervalSec}s).
+            </p>
+            <button
+              type="button"
+              onclick="startMission('${mission.id}')"
+              class="w-full py-2.5 rounded-xl bg-accent-primary hover:bg-emerald-400 text-surface-base font-code text-xs font-bold uppercase transition"
+            >
+              Iniciar ${mission.id}
+            </button>
+          </div>
+        `;
+      }
+
+      const part = getActivePart(mission);
+      const now = Date.now();
+      const escalated = isTimeEscalated(mission);
+      const inCooldown = isInCooldown(mission, part, now);
+      const perCd = Math.max(1, Number(state.params.attemptsPerCooldown) || 2);
+      const attemptsLeftBeforeCd = Math.max(1, perCd - (part.wrongAttempts % perCd));
+      const hasLockedTip = part.complementaryTips.some((t) => !t.unlocked);
+      const tipIntervalMs = Math.max(10, Number(state.params.complementaryTipIntervalSec) || 60) * 1000;
+      const baseTick = part.lastTipTickAt || mission.startedAt || now;
+      const nextTipSec = hasLockedTip ? Math.max(0, Math.ceil((baseTick + tipIntervalMs - now) / 1000)) : 0;
+      const showEvidence = Boolean(part.answerReleasedByAdmin || part.completed || escalated);
+
+      return `
+        <!-- Top Bar + Mission Switcher -->
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="navigateTo('hub')"
+            class="px-3 py-1.5 rounded-xl text-xs font-code bg-surface-raised hover:bg-surface-card text-neutral-200 border border-surface-line shrink-0"
+          >
+            ← Hub
+          </button>
+          <div class="flex items-center gap-1 overflow-x-auto">
+            ${['M1', 'M2', 'M3', 'M4', 'M5', 'M6'].map((id) => {
+              const m = state.missions[id];
+              const activeSel = id === mission.id;
+              const ok = m.status !== 'locked';
+              return `
+                <button
+                  type="button"
+                  onclick="${ok ? `selectMissionInView('${id}')` : `showToast('${id} bloqueada.', 'amber')`}"
+                  class="px-2 py-1 rounded-lg font-code text-[10px] font-bold border ${
+                    activeSel
+                      ? 'bg-accent-primary text-surface-base border-accent-primary'
+                      : ok
+                      ? 'bg-surface-raised text-neutral-200 border-surface-line'
+                      : 'bg-surface-base text-neutral-600 border-surface-line/60'
+                  }"
+                >
+                  ${id}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Mission Title -->
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-code">
+            <span class="font-bold flex items-center gap-1.5" style="color: ${mission.stoneColor};">
+              <span class="h-2 w-2 rounded-full inline-block" style="background-color: ${mission.stoneColor};"></span>
+              JOIA: ${escapeHtml(mission.stoneName.toUpperCase())}
+            </span>
+            <span class="text-neutral-300">${mission.status === 'completed' ? 'ENCAIXADA' : `PARTE ${mission.currentPart}/2`}</span>
+          </div>
+          <h1 class="text-base font-extrabold text-white">${mission.id} • ${escapeHtml(mission.codeName)}</h1>
+          <div class="text-[11px] font-code text-neutral-400">${escapeHtml(mission.trackName)} • ${escapeHtml(mission.floorsSummary)}</div>
+        </div>
+
+        <!-- Radar -->
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-code font-bold text-neutral-200">MAPA DA ÁREA</span>
+            <button
+              type="button"
+              onclick="openRadarModal('${mission.id}')"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-code font-semibold bg-surface-card hover:bg-surface-hover text-accent-info border border-surface-line"
+            >
+              Ampliar
+            </button>
+          </div>
+          <div onclick="openRadarModal('${mission.id}')" class="cursor-pointer">
+            ${renderRadarSvg(mission, false)}
+          </div>
+        </div>
+
+        <!-- Compact Telemetry Strip -->
+        <div class="grid grid-cols-3 gap-2 text-center font-code">
+          <div class="rounded-xl bg-surface-raised border border-surface-line p-2">
+            <div class="text-[9px] text-neutral-400">TENTATIVAS</div>
+            <div class="text-xs font-bold text-white mt-0.5">${escalated ? '∞' : `${part.wrongAttempts} erro(s)`}</div>
+            <div class="text-[9px] text-neutral-400">${escalated ? 'livre' : `${attemptsLeftBeforeCd} p/ pausa`}</div>
+          </div>
+          <div class="rounded-xl bg-surface-raised border ${inCooldown ? 'border-accent-danger' : 'border-surface-line'} p-2">
+            <div class="text-[9px] text-neutral-400">COOLDOWN</div>
+            <div id="mission-cooldown-timer" class="text-xs font-bold ${inCooldown ? 'text-accent-danger' : 'text-accent-primary'} mt-0.5">
+              ${inCooldown ? formatMMSS(Math.ceil((part.cooldownUntil - now) / 1000)) : 'Livre'}
+            </div>
+            <div class="text-[9px] text-neutral-400">${Math.round(state.params.cooldownSeconds / 60)}m / ${perCd}x</div>
+          </div>
+          <div class="rounded-xl bg-surface-raised border border-surface-line p-2">
+            <div class="text-[9px] text-neutral-400">PRÓX. DICA</div>
+            <div id="mission-tip-timer" class="text-xs font-bold text-accent-warn mt-0.5">
+              ${hasLockedTip ? formatMMSS(nextTipSec) : 'Todas'}
+            </div>
+            <div class="text-[9px] text-neutral-400">a cada ${state.params.complementaryTipIntervalSec}s</div>
+          </div>
+        </div>
+
+        <!-- Main Clue -->
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-1.5">
+          <div class="text-[10px] font-code font-bold uppercase text-accent-warn">${escapeHtml(part.title)}</div>
+          <p class="text-xs sm:text-sm text-neutral-100 leading-relaxed">${escapeHtml(part.clue)}</p>
+        </div>
+
+        <!-- Complementary Tips -->
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-code font-bold uppercase text-neutral-300">DICAS COMPLEMENTARES</span>
+            <span class="text-[10px] font-code text-neutral-400">
+              ${part.complementaryTips.filter((t) => t.unlocked).length}/${part.complementaryTips.length}
+            </span>
+          </div>
+          ${part.complementaryTips.map((tip, i) => tip.unlocked ? `
+            <div class="rounded-xl bg-surface-card border border-accent-primary/30 p-2.5 text-xs text-neutral-200 leading-relaxed">
+              <span class="font-code text-[10px] font-bold text-accent-primary block mb-0.5">DICA ${i + 1}</span>
+              ${escapeHtml(tip.text)}
+            </div>
+          ` : `
+            <div class="rounded-xl bg-surface-base border border-surface-line px-3 py-2 flex items-center justify-between text-[11px] text-neutral-500">
+              <span>Dica ${i + 1}</span>
+              <span class="font-code text-[10px]">em ${formatMMSS(nextTipSec)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        ${showEvidence ? renderEvidenceCard(part) : ''}
+
+        <!-- Password Submission -->
+        ${mission.status !== 'completed' ? `
+          <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="password-input" class="text-xs font-code font-bold text-white uppercase">
+                SENHA • PARTE ${mission.currentPart}
+              </label>
+              <button
+                type="button"
+                onclick="toggleTestPasswordHelper('${mission.id}')"
+                class="text-[10px] font-code text-accent-info hover:underline"
+              >
+                ${showTestHelperInMission ? 'Ocultar senha teste' : 'Senha teste'}
+              </button>
+            </div>
+
+            ${showTestHelperInMission ? `
+              <div class="rounded-xl bg-surface-card border border-accent-info/30 px-3 py-2 flex items-center justify-between text-xs font-code">
+                <span class="text-accent-info">Senha: <strong>${escapeHtml(part.expectedAnswer)}</strong></span>
+                <button type="button" onclick="fillTestPasswordNow('${mission.id}')" class="px-2 py-0.5 rounded bg-accent-infoSoft text-accent-info text-[10px] font-bold">
+                  Preencher
+                </button>
+              </div>
+            ` : ''}
+
+            ${inCooldown ? `
+              <div class="rounded-xl bg-accent-dangerSoft border border-accent-danger/40 p-3 text-xs text-red-200">
+                Aguarde o cooldown terminar ou peça para o admin resetar.
+              </div>
+            ` : `
+              <div class="flex gap-2">
+                <input
+                  id="password-input"
+                  type="text"
+                  placeholder="Digite a senha..."
+                  class="flex-1 bg-surface-base border border-surface-line focus:border-accent-primary rounded-xl px-3 py-2.5 text-xs font-code text-white uppercase outline-none"
+                  onkeydown="if(event.key==='Enter'){submitMissionPassword('${mission.id}');}"
+                />
+                <button
+                  type="button"
+                  onclick="submitMissionPassword('${mission.id}')"
+                  class="px-4 py-2.5 rounded-xl bg-accent-primary hover:bg-emerald-400 text-surface-base font-code text-xs font-bold transition shrink-0"
+                >
+                  Validar
+                </button>
+              </div>
+            `}
+          </div>
+        ` : `
+          <div class="rounded-2xl bg-accent-primarySoft border border-accent-primary/45 p-3.5 space-y-2">
+            <div class="text-xs font-code font-bold text-accent-primary">
+              Joia da ${escapeHtml(mission.stoneName)} encaixada • Chave: ${escapeHtml(mission.keyPassword)}
+            </div>
+            ${mission.nextMissionId ? `
+              <button
+                type="button"
+                onclick="startMission('${mission.nextMissionId}')"
+                class="w-full py-2.5 rounded-xl bg-accent-primary text-surface-base font-code text-xs font-bold"
+              >
+                Iniciar ${mission.nextMissionId} →
+              </button>
+            ` : `
+              <button
+                type="button"
+                onclick="navigateTo('hub')"
+                class="w-full py-2.5 rounded-xl bg-surface-card text-white font-code text-xs font-bold border border-surface-line"
+              >
+                Ver Moldes no Hub
+              </button>
+            `}
+          </div>
+        `}
+      `;
+    }
+
+    // LOGIN Screen
+    function renderLoginScreen() {
+      return `
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="navigateTo('hub')" class="px-3 py-1.5 rounded-xl text-xs font-code bg-surface-raised text-neutral-200 border border-surface-line">
+            ← Hub
+          </button>
+          <span class="text-[11px] font-code text-neutral-400">ADMIN</span>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="rounded-2xl bg-surface-raised border border-surface-line p-4 space-y-3 mt-3">
+          <h1 class="text-base font-extrabold text-white">Acesso do Administrador</h1>
+          <div>
+            <label for="admin-username" class="block text-[10px] font-code text-neutral-400 mb-1">USUÁRIO</label>
+            <input
+              id="admin-username"
+              type="text"
+              value="${escapeHtml(state.adminUser || 'admin')}"
+              class="w-full bg-surface-base border border-surface-line focus:border-accent-primary rounded-xl px-3 py-2 text-xs font-code text-white outline-none"
+            />
+          </div>
+          <div>
+            <label for="admin-password" class="block text-[10px] font-code text-neutral-400 mb-1">SENHA</label>
+            <input
+              id="admin-password"
+              type="password"
+              value="tva2026"
+              class="w-full bg-surface-base border border-surface-line focus:border-accent-primary rounded-xl px-3 py-2 text-xs font-code text-white outline-none"
+            />
+          </div>
+          <button type="button" onclick="fillAdminDemoCredentials()" class="w-full py-2 rounded-xl bg-surface-card hover:bg-surface-hover text-accent-info border border-surface-line font-code text-[11px] font-semibold">
+            Usar credenciais teste (admin / tva2026)
+          </button>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-accent-primary hover:bg-emerald-400 text-surface-base font-code text-xs font-bold uppercase">
+            Entrar
+          </button>
+        </form>
+      `;
+    }
+
+    // ADMIN PANEL Screen
+    function renderAdminScreen() {
+      if (!state.isAdminAuthenticated) return renderLoginScreen();
+
+      const now = Date.now();
+      const ids = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+      const missions = ids.map((id) => state.missions[id]);
+      const completedCount = missions.filter((m) => m.status === 'completed').length;
+      const totalAttempts = missions.reduce((s, m) => s + m.part1.totalAttempts + m.part2.totalAttempts, 0);
+      const totalWrong = missions.reduce((s, m) => s + m.part1.wrongAttempts + m.part2.wrongAttempts, 0);
+      const unlockedTips = missions.reduce(
+        (s, m) => s + m.part1.complementaryTips.filter((t) => t.unlocked).length + m.part2.complementaryTips.filter((t) => t.unlocked).length,
+        0
+      );
+      const totalTips = missions.reduce((s, m) => s + m.part1.complementaryTips.length + m.part2.complementaryTips.length, 0);
+      const elapsedSec = state.operationStartedAt ? Math.floor((now - state.operationStartedAt) / 1000) : 0;
+
+      return `
+        <div class="rounded-2xl bg-surface-raised border border-surface-line p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-code text-accent-primary font-bold">PAINEL • ${escapeHtml(state.adminUser)}</div>
+            <div class="text-xs font-bold text-white">${completedCount}/6 joias • ${formatMMSS(elapsedSec)}</div>
+          </div>
+          <button type="button" onclick="logoutAdmin()" class="px-2.5 py-1.5 rounded-xl text-[10px] font-code font-bold bg-accent-dangerSoft text-red-200 border border-accent-danger/40">
+            Sair
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 bg-surface-raised p-1 rounded-xl border border-surface-line font-code text-[10px] font-bold">
+          <button
+            type="button"
+            onclick="switchAdminSection('stats')"
+            class="py-1.5 rounded-lg transition ${adminSection === 'stats' ? 'bg-accent-primary text-surface-base' : 'text-neutral-400 hover:text-white'}"
+          >
+            Estatísticas
+          </button>
+          <button
+            type="button"
+            onclick="switchAdminSection('controls')"
+            class="py-1.5 rounded-lg transition ${adminSection === 'controls' ? 'bg-accent-primary text-surface-base' : 'text-neutral-400 hover:text-white'}"
+          >
+            Missões
+          </button>
+          <button
+            type="button"
+            onclick="switchAdminSection('rules')"
+            class="py-1.5 rounded-lg transition ${adminSection === 'rules' ? 'bg-accent-primary text-surface-base' : 'text-neutral-400 hover:text-white'}"
+          >
+            Regras &amp; Aviso
+          </button>
+        </div>
+
+        ${adminSection === 'stats' ? `
+          <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-3">
+            <div class="grid grid-cols-2 gap-2 font-code">
+              <div class="rounded-xl bg-surface-card border border-surface-line p-2.5">
+                <div class="text-[9px] text-neutral-400">JOIAS ENCAIXADAS</div>
+                <div class="text-sm font-bold text-accent-primary mt-0.5">${completedCount} / 6</div>
+              </div>
+              <div class="rounded-xl bg-surface-card border border-surface-line p-2.5">
+                <div class="text-[9px] text-neutral-400">TENTATIVAS (ERROS)</div>
+                <div class="text-sm font-bold text-white mt-0.5">${totalAttempts} <span class="text-xs text-accent-warn">(${totalWrong})</span></div>
+              </div>
+              <div class="rounded-xl bg-surface-card border border-surface-line p-2.5">
+                <div class="text-[9px] text-neutral-400">DICAS LIBERADAS</div>
+                <div class="text-sm font-bold text-accent-info mt-0.5">${unlockedTips} / ${totalTips}</div>
+              </div>
+              <div class="rounded-xl bg-surface-card border border-surface-line p-2.5">
+                <div class="text-[9px] text-neutral-400">ESTALO / RESGATE</div>
+                <div class="text-sm font-bold ${state.finalConsolidation.redemptionReleased ? 'text-accent-primary' : 'text-accent-warn'} mt-0.5">
+                  ${state.finalConsolidation.redemptionReleased ? 'DISPARADO' : 'PENDENTE'}
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              ${ids.map((id) => {
+                const m = state.missions[id];
+                const tries = m.part1.totalAttempts + m.part2.totalAttempts;
+                const mSec = m.startedAt ? Math.floor(((m.completedAt || now) - m.startedAt) / 1000) : 0;
+                return `
+                  <div class="rounded-xl bg-surface-card border border-surface-line px-3 py-2 flex items-center justify-between text-xs font-code">
+                    <div>
+                      <span class="font-bold text-white">${id}</span>
+                      <span class="text-[10px] text-neutral-400 ml-1">${escapeHtml(m.stoneName)}</span>
+                    </div>
+                    <div class="text-[11px] text-neutral-300">
+                      ${tries} tent. • ${m.startedAt ? formatMMSS(mSec) : '--:--'} • <span class="text-accent-primary font-bold">${escapeHtml(m.keyPassword)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${adminSection === 'controls' ? `
+          <div class="space-y-2">
+            ${ids.map((id) => {
+              const m = state.missions[id];
+              const part = getActivePart(m);
+              return `
+                <div class="rounded-2xl bg-surface-raised border border-surface-line p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-code font-bold text-white">${id} • Joia: ${escapeHtml(m.stoneName)}</span>
+                    <span class="text-[10px] font-code text-neutral-400">${m.status.toUpperCase()}</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 font-code text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onclick="adminToggleAnswerPhoto('${id}')"
+                      class="py-1.5 rounded-lg border ${
+                        part.answerReleasedByAdmin
+                          ? 'bg-accent-primary text-surface-base border-accent-primary'
+                          : 'bg-surface-card text-accent-primary border-surface-line'
+                      }"
+                    >
+                      ${part.answerReleasedByAdmin ? 'Foto ON' : 'Foto/Resp'}
+                    </button>
+                    <button
+                      type="button"
+                      onclick="adminForceComplete('${id}')"
+                      class="py-1.5 rounded-lg bg-accent-warnSoft text-accent-warn border border-accent-warn/35"
+                    >
+                      Encaixar
+                    </button>
+                    <button
+                      type="button"
+                      onclick="adminResetAttemptsAndCooldown('${id}')"
+                      class="py-1.5 rounded-lg bg-surface-card text-neutral-200 border border-surface-line"
+                    >
+                      Resetar
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${adminSection === 'rules' ? `
+          <div class="rounded-2xl bg-surface-raised border border-surface-line p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-code font-bold text-white">INÍCIO (${escapeHtml(state.releaseTimeLabel)})</span>
+              <button
+                type="button"
+                onclick="adminReleaseAllNow()"
+                class="px-3 py-1.5 rounded-xl bg-accent-primary text-surface-base font-code text-[10px] font-bold"
+              >
+                Liberar M1–M3
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="admin-alert-input" class="block text-[10px] font-code text-neutral-400">AVISO GLOBAL</label>
+              <div class="flex gap-2">
+                <input
+                  id="admin-alert-input"
+                  type="text"
+                  value="${escapeHtml(state.globalAlert)}"
+                  class="flex-1 bg-surface-base border border-surface-line rounded-xl px-2.5 py-1.5 text-xs text-white outline-none"
+                />
+                <button type="button" onclick="adminSaveAlert()" class="px-3 py-1.5 rounded-xl bg-accent-warn text-surface-base font-code text-[10px] font-bold">
+                  Salvar
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs font-code">
+              <div>
+                <label for="cfg-tip-interval" class="block text-[9px] text-neutral-400 mb-0.5">DICA (SEG)</label>
+                <input id="cfg-tip-interval" type="number" min="10" value="${Number(state.params.complementaryTipIntervalSec)}" class="w-full bg-surface-base border border-surface-line rounded-lg px-2 py-1.5 text-xs text-white" />
+              </div>
+              <div>
+                <label for="cfg-att-cooldown" class="block text-[9px] text-neutral-400 mb-0.5">ERROS P/ PAUSA</label>
+                <input id="cfg-att-cooldown" type="number" min="1" value="${Number(state.params.attemptsPerCooldown)}" class="w-full bg-surface-base border border-surface-line rounded-lg px-2 py-1.5 text-xs text-white" />
+              </div>
+              <div>
+                <label for="cfg-cooldown-sec" class="block text-[9px] text-neutral-400 mb-0.5">PAUSA (SEG)</label>
+                <input id="cfg-cooldown-sec" type="number" min="10" value="${Number(state.params.cooldownSeconds)}" class="w-full bg-surface-base border border-surface-line rounded-lg px-2 py-1.5 text-xs text-white" />
+              </div>
+              <div>
+                <label for="cfg-autotip-att" class="block text-[9px] text-neutral-400 mb-0.5">AUTO-DICA (ERROS)</label>
+                <input id="cfg-autotip-att" type="number" min="1" value="${Number(state.params.autoTipAttemptsThreshold)}" class="w-full bg-surface-base border border-surface-line rounded-lg px-2 py-1.5 text-xs text-white" />
+              </div>
+              <div>
+                <label for="cfg-escalation-sec" class="block text-[9px] text-neutral-400 mb-0.5">ESCALONAMENTO (S)</label>
+                <input id="cfg-escalation-sec" type="number" min="30" value="${Number(state.params.timeEscalationSeconds)}" class="w-full bg-surface-base border border-surface-line rounded-lg px-2 py-1.5 text-xs text-white" />
+              </div>
+              <div>
+                <label for="cfg-release-time" class="block text-[9px] text-neutral-400 mb-0.5">HORÁRIO</label>
+                <input id="cfg-release-time" type="text" value="${escapeHtml(state.releaseTimeLabel)}" class="w-full bg-surface-base border border-surface-line rounded-lg px-2 py-1.5 text-xs text-white" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-neutral-200 cursor-pointer">
+              <input id="cfg-infinite-toggle" type="checkbox" ${state.params.infiniteAttemptsOverride ? 'checked' : ''} class="rounded border-surface-line bg-surface-base" />
+              <span>Tentativas ilimitadas imediatas</span>
+            </label>
+
+            <button type="button" onclick="adminSaveParameters()" class="w-full py-2 rounded-xl bg-surface-card hover:bg-surface-hover text-accent-primary border border-accent-primary/40 font-code text-[11px] font-bold">
+              Salvar Parâmetros
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function updateNavActiveStyles() {
+      const map = { hub: 'nav-hub', mission: 'nav-mission', login: 'nav-login', admin: 'nav-admin' };
+      Object.entries(map).forEach(([screenKey, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const active = state.currentScreen === screenKey;
+        btn.className = `flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-code font-bold transition ${
+          active ? 'bg-accent-primarySoft text-accent-primary border border-accent-primary/35' : 'text-neutral-400 hover:text-white'
+        }`;
+      });
+    }
+
+    function handleIntervalTick() {
+      if (isRendering) return;
+      const now = Date.now();
+      let changed = false;
+
+      Object.values(state.missions).forEach((m) => {
+        if (m.status === 'active') {
+          const part = getActivePart(m);
+          if (part && !part.completed) {
+            if (part.cooldownUntil && now >= part.cooldownUntil) {
+              part.cooldownUntil = null;
+              changed = true;
+            }
+            const intervalMs = Math.max(10, Number(state.params.complementaryTipIntervalSec) || 60) * 1000;
+            const anchor = part.lastTipTickAt || m.startedAt || now;
+            if (!part.lastTipTickAt) part.lastTipTickAt = anchor;
+            if (now - anchor >= intervalMs) {
+              const nextTip = part.complementaryTips.find((t) => !t.unlocked);
+              if (nextTip) {
+                nextTip.unlocked = true;
+                part.lastTipTickAt = now;
+                changed = true;
+              } else {
+                part.lastTipTickAt = now;
+              }
+            }
+          }
+        }
+      });
+
+      const clockEl = document.getElementById('clock-display');
+      if (clockEl) {
+        clockEl.textContent = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      const hubElapsed = document.getElementById('hub-elapsed-timer');
+      if (hubElapsed && state.operationStartedAt) {
+        hubElapsed.textContent = formatMMSS(Math.floor((now - state.operationStartedAt) / 1000));
+      }
+
+      if (state.currentScreen === 'mission') {
+        const m = state.missions[state.selectedMissionId];
+        if (m && m.status === 'active') {
+          const part = getActivePart(m);
+          const cdEl = document.getElementById('mission-cooldown-timer');
+          if (cdEl) {
+            cdEl.textContent = isInCooldown(m, part, now)
+              ? formatMMSS(Math.ceil((part.cooldownUntil - now) / 1000))
+              : 'Livre';
+          }
+          const tipEl = document.getElementById('mission-tip-timer');
+          if (tipEl) {
+            const hasLocked = part.complementaryTips.some((t) => !t.unlocked);
+            if (!hasLocked) {
+              tipEl.textContent = 'Todas';
+            } else {
+              const intervalMs = Math.max(10, Number(state.params.complementaryTipIntervalSec) || 60) * 1000;
+              const anchor = part.lastTipTickAt || m.startedAt || now;
+              tipEl.textContent = formatMMSS(Math.max(0, Math.ceil((anchor + intervalMs - now) / 1000)));
+            }
+          }
+        }
+      }
+
+      if (changed) {
+        persistState();
+        render();
+      }
+    }
+
+    function render() {
+      if (isRendering) return;
+      isRendering = true;
+      try {
+        applyViewportMode();
+        updateNavActiveStyles();
+        const container = document.getElementById('screen-container');
+        if (!container) return;
+
+        if (state.currentScreen === 'hub') container.innerHTML = renderHubScreen();
+        else if (state.currentScreen === 'mission') container.innerHTML = renderMissionScreen();
+        else if (state.currentScreen === 'login') container.innerHTML = renderLoginScreen();
+        else if (state.currentScreen === 'admin') container.innerHTML = renderAdminScreen();
+        else container.innerHTML = renderHubScreen();
+
+        const clockEl = document.getElementById('clock-display');
+        if (clockEl) {
+          clockEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+      } catch (err) {
+        console.error('Erro na renderização:', err);
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      if (tickIntervalId) clearInterval(tickIntervalId);
+      tickIntervalId = setInterval(handleIntervalTick, 1000);
+    });
+  </script>
+</body>
+</html>

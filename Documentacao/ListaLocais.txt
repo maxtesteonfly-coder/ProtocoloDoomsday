@@ -1,0 +1,67 @@
+LISTA OFICIAL DE LOCAIS — PROTOCOLO DOOMSDAY (PÁTIO SAVASSI)
+=============================================================
+
+TRILHA ALPHA (M1 -> M4)
+-----------------------
+Missão 1 (L1 -> L2)
+- Parte 1 [L1]: Totem de autoatendimento BOFT (embaixo da escada rolante, em frente ao Divino Fogão na praça de alimentação)
+  -> Senha 1: BOFT
+- Parte 2 [L2]: Loja Hope (ao lado da Centauro; número fixado no canto superior esquerdo da vitrine)
+  -> Chave M1: 210
+
+Missão 4 (L2 -> L3) [Desbloqueada após M1]
+- Parte 1 [L2]: Loja Maria Filó (à esquerda da loja LIVE! no corredor que vai para o Cinemark; segunda palavra do nome)
+  -> Senha 1: FILO
+- Parte 2 [L3]: Jump Lab (à direita do Churrascada / à esquerda do banheiro masculino e da Estripulia; cartaz laranja "Natal Pátio" colado atrás da rede, categoria intermediária entre SILVER e PLATINUM)
+  -> Chave M4: GOLD
+
+
+TRILHA BETA (M2 -> M5)
+----------------------
+Missão 2 (L1 -> L2)
+- Parte 1 [L1]: Letreiro TOKAI (inscrição vertical na parede cinza à direita da Claro, em frente ao Verdemar)
+  -> Senha 1: TOKAI
+- Parte 2 [L2]: Totem digital publicitário APEK (em frente e um pouco à esquerda da Livraria Leitura; etiqueta de identificação na lateral do totem)
+  -> Chave M2: APEK
+
+Missão 5 (L2 -> L3) [Desbloqueada após M2]
+- Parte 1 [L2]: Loja Richards (imediatamente à direita da Riachuelo)
+  -> Senha 1: RICHARDS
+- Parte 2 [L3 -> L2]: Joalheria Swarovski (vista da sacada/guarda-corpo ao lado da Estripulia no L3 olhando para o letreiro iluminado no L2)
+  -> Chave M5: SWAROVSKI
+
+
+TRILHA GAMMA (M3 -> M6)
+-----------------------
+Missão 3 (L1 -> L3)
+- Parte 1 [L1]: Tapume "EM BREVE" (3 lojas à direita da Bagaggio / ao lado da Simple Organic; segunda palavra do aviso)
+  -> Senha 1: BREVE
+- Parte 2 [L3]: Totem branco de sinalização (em frente ao quiosque Fofíssimo Café e à Trattoria Zucco; primeira palavra escrita no topo)
+  -> Chave M3: TEATRO
+
+Missão 6 (L1 -> L3) [Desbloqueada após M3 — Fechamento]
+- Parte 1 [L1]: Óticas Carol (bem em frente ao restaurante Outback Steakhouse)
+  -> Senha 1: CAROL
+- Parte 2 [L3]: Árvore de Natal Central (vão central entre as escadas rolantes que atravessa os andares; objeto dourado no topo)
+  -> Chave M6 (Final): ESTRELA
+
+
+RESUMO POR ANDAR (REFERÊNCIA RÁPIDA PARA O ADMIN)
+-------------------------------------------------
+Piso L1:
+- BOFT (M1 - P1)
+- TOKAI (M2 - P1)
+- BREVE (M3 - P1)
+- CAROL (M6 - P1)
+
+Piso L2:
+- 210 (M1 - P2)
+- APEK (M2 - P2)
+- FILO (M4 - P1)
+- RICHARDS (M5 - P1)
+
+Piso L3:
+- GOLD (M4 - P2)
+- SWAROVSKI [vista do L3 para o L2] (M5 - P2)
+- TEATRO (M3 - P2)
+- ESTRELA (M6 - P2)
