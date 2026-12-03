@@ -509,25 +509,7 @@ function Hub(props: {
             {TRAILS.map((trail) => {
               const trailMissions = state.missions.filter((mission) => mission.trail === trail.id);
               return <div className={`trail-card trail-${trail.theme}`} key={trail.id}>
-                <div className="trail-header"><div><span className={`trail-target trail-emblem ${trail.theme}`} aria-hidden="true">
-                  {trail.theme === 'xmen' ? (
-                    <svg viewBox="0 0 48 48" focusable="false">
-                      <circle className="emblem-ring" cx="24" cy="24" r="20" />
-                      <path className="emblem-mark" d="M15 15 33 33M33 15 15 33" />
-                    </svg>
-                  ) : trail.theme === 'fantastic-four' ? (
-                    <svg viewBox="0 0 48 48" focusable="false">
-                      <circle className="emblem-ring" cx="24" cy="24" r="20" />
-                      <path className="emblem-mark" d="M28 34V14L14 28H35" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 48 48" focusable="false">
-                      <circle className="emblem-ring" cx="24" cy="24" r="20" />
-                      <path className="emblem-mark" d="M15 35 24 13 33 35M18.5 26.5h11" />
-                      <path className="emblem-arrow" d="m31 31 5 4-5 4" />
-                    </svg>
-                  )}
-                </span><span className="trail-title"><strong>{trail.label}</strong><small>{trail.detail}</small></span></div><span>{trail.route}</span></div>
+                <div className="trail-header"><div><span className={`trail-target trail-emblem ${trail.theme}`} aria-hidden="true" /><span className="trail-title"><strong>{trail.label}</strong><small>{trail.detail}</small></span></div><span>{trail.route}</span></div>
                 <div className="trail-missions">
                   {trailMissions.map((mission, index) => <Fragment key={mission.id}>
                     {index > 0 && <span className="route-connector"><ArrowRight size={16} /></span>}
@@ -544,6 +526,7 @@ function Hub(props: {
               </div>;
             })}
           </div>
+          <p className="trail-attribution">Símbolos por <a href="https://icons8.com" target="_blank" rel="noopener noreferrer">Icons8</a>.</p>
         </section>
       </div>
     </div>

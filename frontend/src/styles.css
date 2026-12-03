@@ -1982,22 +1982,35 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .trail-target.trail-emblem {
   width: 40px;
   height: 40px;
-  display: grid;
-  place-items: center;
+  display: block;
   flex: 0 0 auto;
-  color: var(--trail-accent);
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background-color: var(--trail-accent);
   box-shadow: none;
   clip-path: none;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
-.trail-target.trail-emblem svg { width: 36px; height: 36px; overflow: visible; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--trail-accent), transparent 58%)); }
-.trail-target.trail-emblem .emblem-ring { fill: none; stroke: currentColor; stroke-width: 2.6; }
-.trail-target.trail-emblem .emblem-mark { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: square; stroke-linejoin: miter; }
-.trail-fantastic-four .emblem-mark { stroke-width: 4.6; }
-.trail-avengers .emblem-mark { stroke-width: 3.2; stroke-linecap: round; }
-.trail-target.trail-emblem .emblem-arrow { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; }
+.trail-card.trail-xmen .trail-emblem {
+  -webkit-mask-image: url('/team-icons/x-men.png');
+  mask-image: url('/team-icons/x-men.png');
+}
+.trail-card.trail-fantastic-four .trail-emblem {
+  -webkit-mask-image: url('/team-icons/fantastic-four.png');
+  mask-image: url('/team-icons/fantastic-four.png');
+}
+.trail-card.trail-avengers .trail-emblem {
+  -webkit-mask-image: url('/team-icons/avengers.png');
+  mask-image: url('/team-icons/avengers.png');
+}
+.trail-attribution { margin: 8px 0 0; color: #78877c; font: 8px var(--mono); text-align: right; }
+.trail-attribution a { color: #a4c7ad; text-decoration: underline; text-underline-offset: 2px; }
+.trail-attribution a:hover { color: #d3e8d8; }
 .trail-title { min-width: 0; display: grid; gap: 3px; }
 .trail-title strong { color: #e9ece5; }
 .trail-title small { color: color-mix(in srgb, var(--trail-accent), #a1aaa2 45%); font: 7px var(--mono); letter-spacing: .1em; }
