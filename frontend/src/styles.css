@@ -1945,6 +1945,69 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 380px) {
   .hub-title h1 { font-size: 32px; }
 }
+
+.trail-xmen { --trail-accent: #e0c35c; }
+.trail-fantastic-four { --trail-accent: #66bdf0; }
+.trail-avengers { --trail-accent: #e65353; }
+.trail-card.trail-xmen,
+.trail-card.trail-fantastic-four,
+.trail-card.trail-avengers {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--trail-accent), #253029 62%);
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--trail-accent), transparent 91%), transparent 60%),
+    linear-gradient(145deg, #17201b, #0d130f);
+  box-shadow: inset 0 1px #ffffff0a, 0 8px 20px #0004;
+}
+.trail-card.trail-xmen::before,
+.trail-card.trail-fantastic-four::before,
+.trail-card.trail-avengers::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  width: 72px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--trail-accent), transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--trail-accent), transparent 42%);
+  pointer-events: none;
+}
+.trail-card.trail-xmen:hover,
+.trail-card.trail-fantastic-four:hover,
+.trail-card.trail-avengers:hover {
+  border-color: var(--trail-accent);
+  box-shadow: inset 0 1px #ffffff0b, 0 10px 24px #0005, 0 0 16px color-mix(in srgb, var(--trail-accent), transparent 88%);
+}
+.trail-target.trail-emblem {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--trail-accent);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+}
+.trail-target.trail-emblem svg { width: 36px; height: 36px; overflow: visible; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--trail-accent), transparent 58%)); }
+.trail-target.trail-emblem .emblem-ring { fill: none; stroke: currentColor; stroke-width: 2.6; }
+.trail-target.trail-emblem .emblem-mark { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: square; stroke-linejoin: miter; }
+.trail-fantastic-four .emblem-mark { stroke-width: 4.6; }
+.trail-avengers .emblem-mark { stroke-width: 3.2; stroke-linecap: round; }
+.trail-target.trail-emblem .emblem-arrow { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; }
+.trail-title { min-width: 0; display: grid; gap: 3px; }
+.trail-title strong { color: #e9ece5; }
+.trail-title small { color: color-mix(in srgb, var(--trail-accent), #a1aaa2 45%); font: 7px var(--mono); letter-spacing: .1em; }
+.trail-card .trail-header > span {
+  border-color: color-mix(in srgb, var(--trail-accent), #253029 68%);
+  color: var(--trail-accent);
+  background: color-mix(in srgb, var(--trail-accent), #0d130f 92%);
+}
+.trail-card .trail-mission-main:hover { border-color: color-mix(in srgb, var(--trail-accent), #35523d 40%); }
+.trail-card .trail-mission-main:focus-visible { outline: 2px solid color-mix(in srgb, var(--trail-accent), transparent 22%); outline-offset: 2px; }
 .hub-title { text-align: center; }
 .hub-title .hub-progress { margin-right: auto; margin-left: auto; }
 

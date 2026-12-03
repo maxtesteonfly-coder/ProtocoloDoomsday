@@ -31,10 +31,15 @@ const MISSION_MAPS = import.meta.glob<string>('../../Documentacao/Mapas/*.png', 
 const MISSION_ORDER = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
 const MISSION_RELEASE_AT = new Date('2026-12-15T20:00:00-03:00').getTime();
 const MOVIE_RELEASE_AT = new Date('2026-12-16T00:00:00-03:00').getTime();
+const TRAIL_LABELS: Record<Mission['trail'], string> = {
+  alpha: 'X-Men',
+  beta: 'Quarteto Fantástico',
+  gamma: 'Vingadores'
+};
 const TRAILS = [
-  { id: 'alpha', label: 'Trilha Alpha', route: 'M1 → M4' },
-  { id: 'beta', label: 'Trilha Beta', route: 'M2 → M5' },
-  { id: 'gamma', label: 'Trilha Gamma', route: 'M3 → M6' }
+  { id: 'alpha', theme: 'xmen', label: TRAIL_LABELS.alpha, detail: 'EQUIPE MUTANTE', route: 'M1 → M4' },
+  { id: 'beta', theme: 'fantastic-four', label: TRAIL_LABELS.beta, detail: 'EXPLORAÇÃO CÓSMICA', route: 'M2 → M5' },
+  { id: 'gamma', theme: 'avengers', label: TRAIL_LABELS.gamma, detail: 'DEFESA GLOBAL', route: 'M3 → M6' }
 ] as const;
 
 function countdown(target: string | null, offset: number, now: number): string | null {
@@ -503,8 +508,26 @@ function Hub(props: {
           <div className="trails-list">
             {TRAILS.map((trail) => {
               const trailMissions = state.missions.filter((mission) => mission.trail === trail.id);
-              return <div className="trail-card" key={trail.id}>
-                <div className="trail-header"><div><span className="trail-target"><Radar size={17} /></span><strong>{trail.label}</strong></div><span>{trail.route}</span></div>
+              return <div className={`trail-card trail-${trail.theme}`} key={trail.id}>
+                <div className="trail-header"><div><span className={`trail-target trail-emblem ${trail.theme}`} aria-hidden="true">
+                  {trail.theme === 'xmen' ? (
+                    <svg viewBox="0 0 48 48" focusable="false">
+                      <circle className="emblem-ring" cx="24" cy="24" r="20" />
+                      <path className="emblem-mark" d="M15 15 33 33M33 15 15 33" />
+                    </svg>
+                  ) : trail.theme === 'fantastic-four' ? (
+                    <svg viewBox="0 0 48 48" focusable="false">
+                      <circle className="emblem-ring" cx="24" cy="24" r="20" />
+                      <path className="emblem-mark" d="M28 34V14L14 28H35" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 48 48" focusable="false">
+                      <circle className="emblem-ring" cx="24" cy="24" r="20" />
+                      <path className="emblem-mark" d="M15 35 24 13 33 35M18.5 26.5h11" />
+                      <path className="emblem-arrow" d="m31 31 5 4-5 4" />
+                    </svg>
+                  )}
+                </span><span className="trail-title"><strong>{trail.label}</strong><small>{trail.detail}</small></span></div><span>{trail.route}</span></div>
                 <div className="trail-missions">
                   {trailMissions.map((mission, index) => <Fragment key={mission.id}>
                     {index > 0 && <span className="route-connector"><ArrowRight size={16} /></span>}
@@ -657,7 +680,7 @@ function MissionPage(props: {
         </form>
       </>
     )}
-    <section className="mission-route-footer"><span>ROTA DA TRILHA</span><strong>{mission.trail.toUpperCase()} <ArrowRight size={14} /> {mission.id} → {mission.id === 'M1' ? 'M4' : mission.id === 'M2' ? 'M5' : mission.id === 'M3' ? 'M6' : 'COFRE'}</strong></section>
+    <section className="mission-route-footer"><span>ROTA DA TRILHA</span><strong>{TRAIL_LABELS[mission.trail]} <ArrowRight size={14} /> {mission.id} → {mission.id === 'M1' ? 'M4' : mission.id === 'M2' ? 'M5' : mission.id === 'M3' ? 'M6' : 'COFRE'}</strong></section>
     {mapExpanded && mapSrc && <div className="tutorial-viewer map-viewer" role="dialog" aria-modal="true" aria-label={`Mapa ampliado da missão ${mission.id}, parte ${part?.part}`} onClick={(event) => {
       if (event.target === event.currentTarget) setMapExpanded(false);
     }}>
@@ -812,7 +835,7 @@ function AdminPage(props: {
           const stages = dashboard.metrics.stages.filter((stage) => stage.missionId === mission.id);
           const maxTip = Math.max(0, ...stages.map((stage) => stage.maximumTipLevel));
           const total = stages.reduce((sum, stage) => sum + stage.totalAttempts, 0);
-          return <div className="admin-mission-row" key={mission.id}><span className="mission-dot" style={{ background: stoneColor(mission) }} /><div className="admin-mission-name"><strong>{mission.id} · {mission.stoneName}</strong><span>{mission.trail.toUpperCase()} · {total} tentativas · dica máx. {maxTip || '—'}</span></div><span className={`mission-status ${mission.status}`}>{statusLabel(mission.status)}</span></div>;
+          return <div className="admin-mission-row" key={mission.id}><span className="mission-dot" style={{ background: stoneColor(mission) }} /><div className="admin-mission-name"><strong>{mission.id} · {mission.stoneName}</strong><span>{TRAIL_LABELS[mission.trail]} · {total} tentativas · dica máx. {maxTip || '—'}</span></div><span className={`mission-status ${mission.status}`}>{statusLabel(mission.status)}</span></div>;
         })}</div>
       </section>
       <section className="admin-panel"><div className="panel-title"><div><span className="eyebrow">EXPOSIÇÃO DE DICAS</span><h2>Uso e dicas preservadas</h2></div></div>
