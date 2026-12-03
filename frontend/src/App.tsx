@@ -241,6 +241,7 @@ function App() {
       if (result.valid) {
         setPassword('');
         toastMessage(result.message);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         toastMessage(result.message);
       }
@@ -440,24 +441,24 @@ function Hub(props: {
         <div className="hub-intro-top"><span className="eyebrow"><span className="live-dot" /> CENTRAL DO PROTOCOLO</span><button className="text-button" onClick={props.onGoAdmin}><LockKeyhole size={15} /> Acesso do agente</button></div>
         <div className="hub-hero-content">
           <div className="hub-title"><div className="hub-title-copy"><h1>PROTOCOLO<br />DOOMSDAY</h1><p>Seis joias. Três trilhas. Um último estalo.</p><div className="hub-progress"><div className="hub-progress-label"><span>JOIAS RECUPERADAS</span><strong>{props.completedMissions}<small> / 6</small></strong></div><div className="progress-track"><span style={{ width: `${props.completedMissions / 6 * 100}%` }} /></div></div></div></div>
-          <div className="hub-countdowns">
-            {countdowns.filter((timer) => timer.id !== 'missions' || (!missionsReleased && props.now + props.serverOffset < timer.target)).map((timer) => {
-              const remaining = Math.max(0, timer.target - (props.now + props.serverOffset));
-              const parts = [
-                { value: Math.floor(remaining / 86_400_000), label: 'DIAS' },
-                { value: Math.floor((remaining % 86_400_000) / 3_600_000), label: 'HORAS' },
-                { value: Math.floor((remaining % 3_600_000) / 60_000), label: 'MIN' },
-                { value: Math.floor((remaining % 60_000) / 1000), label: 'SEG' }
-              ];
-              return <section className={`movie-countdown ${timer.id === 'missions' ? 'mission-countdown' : ''}`} key={timer.id} aria-label={`Contagem regressiva: ${timer.title}, ${timer.date} às ${timer.time}, horário de Brasília`}>
-                <div className="countdown-heading"><span>{timer.title}</span><strong>{timer.date} <i /> {timer.time}</strong></div>
-                {remaining > 0
-                  ? <div className="countdown-digits">{parts.map((part) => <div className="countdown-unit" key={part.label}><strong>{String(part.value).padStart(2, '0')}</strong><span>{part.label}</span></div>)}</div>
-                  : <p className="countdown-arrived">{timer.arrivedText}</p>}
-                <span className="countdown-timezone">HORÁRIO DE BRASÍLIA</span>
-              </section>;
-            })}
-          </div>
+        </div>
+        <div className="hub-countdowns">
+          {countdowns.filter((timer) => timer.id !== 'missions' || (!missionsReleased && props.now + props.serverOffset < timer.target)).map((timer) => {
+            const remaining = Math.max(0, timer.target - (props.now + props.serverOffset));
+            const parts = [
+              { value: Math.floor(remaining / 86_400_000), label: 'DIAS' },
+              { value: Math.floor((remaining % 86_400_000) / 3_600_000), label: 'HORAS' },
+              { value: Math.floor((remaining % 3_600_000) / 60_000), label: 'MIN' },
+              { value: Math.floor((remaining % 60_000) / 1000), label: 'SEG' }
+            ];
+            return <section className={`movie-countdown ${timer.id === 'missions' ? 'mission-countdown' : ''}`} key={timer.id} aria-label={`Contagem regressiva: ${timer.title}, ${timer.date} às ${timer.time}, horário de Brasília`}>
+              <div className="countdown-heading"><span>{timer.title}</span><strong>{timer.date} <i /> {timer.time}</strong></div>
+              {remaining > 0
+                ? <div className="countdown-digits">{parts.map((part) => <div className="countdown-unit" key={part.label}><strong>{String(part.value).padStart(2, '0')}</strong><span>{part.label}</span></div>)}</div>
+                : <p className="countdown-arrived">{timer.arrivedText}</p>}
+              <span className="countdown-timezone">HORÁRIO DE BRASÍLIA</span>
+            </section>;
+          })}
         </div>
         <div className="hub-hero-footer">
           <div className="hub-status-line"><span className={`status-chip ${state.gameStatus}`}><span className="status-dot" />{statusText}</span>{state.scheduledStartTime && <span className="schedule-label"><Clock3 size={14} /> {new Date(state.scheduledStartTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>}</div>
@@ -486,7 +487,9 @@ function Hub(props: {
                     <path className="stone-edges" d="M36 8c-13 1-22 14-22 33 0 17 9 34 22 41m0-74c13 1 22 14 22 33 0 17-9 34-22 41" />
                     <path className="stone-glint" d="M20 18c5-6 12-9 20-9-7 3-12 8-16 15-3 6-5 13-5 20-4-9-3-19 1-26Z" />
                   </svg></span>
-                  <strong>{mission.id}</strong><span className="mold-label">{mission.stoneName}</span>{mission.status === 'locked' && <LockKeyhole className="mold-lock" size={12} />}
+                  <strong>{mission.id}</strong><span className="mold-label">{mission.stoneName}</span>
+                  <span className={`mold-status ${mission.status}`}>{mission.status === 'completed' ? 'CONCLUÍDA' : mission.status === 'active' ? 'ATIVA' : mission.status === 'available' ? 'DESBLOQUEADA' : 'BLOQUEADA'}</span>
+                  {mission.status === 'locked' && <LockKeyhole className="mold-lock" size={12} />}
                 </button>;
               })}
             </div>
