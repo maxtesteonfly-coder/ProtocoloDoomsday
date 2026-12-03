@@ -13,6 +13,19 @@ import { MissionAttempt } from './persistence/mission-attempt.entity';
 import { MissionPart } from './persistence/mission-part.entity';
 import { InitialGameSchema1740000000000 } from './persistence/migrations/InitialGameSchema';
 
+const staticAssetOptions = [
+  {
+    rootPath: join(process.cwd(), 'public', 'answers'),
+    serveRoot: '/answers'
+  },
+  ...(process.env.NODE_ENV === 'production'
+    ? [{
+        rootPath: join(process.cwd(), 'public', 'app'),
+        renderPath: '/'
+      }]
+    : [])
+];
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['../.env', '.env'] }),
@@ -26,10 +39,7 @@ import { InitialGameSchema1740000000000 } from './persistence/migrations/Initial
       retryAttempts: 10,
       retryDelay: 3000
     }),
-    ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'public'),
-      serveRoot: '/answers'
-    }),
+    ServeStaticModule.forRoot(...staticAssetOptions),
     AuthModule,
     GameModule,
     MissionModule,
