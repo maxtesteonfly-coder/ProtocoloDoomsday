@@ -29,14 +29,15 @@ export class MissionService {
     if (mission.status === 'locked') throw new ForbiddenException('Esta missão ainda está bloqueada.');
     if (mission.status === 'completed') throw new ConflictException('Esta missão já foi concluída.');
     const now = new Date();
-    if (!mission.startedAt) mission.startedAt = now;
-    mission.status = 'active';
-    await this.missionRepo.save(mission);
+    const firstStart = !mission.startedAt;
+    if (firstStart) mission.startedAt = now;
     const part = await this.partRepo.findOneBy({ missionId, partNumber: mission.currentPart });
-    if (part && !part.unlockedAt) {
+    if (part && (firstStart || !part.unlockedAt)) {
       part.unlockedAt = now;
       await this.partRepo.save(part);
     }
+    mission.status = 'active';
+    await this.missionRepo.save(mission);
     return this.gameService.getPublicState();
   }
 

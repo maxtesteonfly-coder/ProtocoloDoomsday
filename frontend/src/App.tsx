@@ -23,6 +23,8 @@ import type { AdminDashboard, GameState, Mission } from './types';
 
 type Screen = 'hub' | 'mission' | 'login' | 'admin';
 const MISSION_ORDER = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+const MISSION_RELEASE_AT = new Date('2026-12-15T20:00:00-03:00').getTime();
+const MOVIE_RELEASE_AT = new Date('2026-12-16T00:00:00-03:00').getTime();
 const TRAILS = [
   { id: 'alpha', label: 'Trilha Alpha', route: 'M1 → M4' },
   { id: 'beta', label: 'Trilha Beta', route: 'M2 → M5' },
@@ -56,6 +58,14 @@ function statusLabel(status: Mission['status']): string {
   }[status];
 }
 
+function stoneColor(mission: Pick<Mission, 'stoneName' | 'stoneColor'>): string {
+  if (mission.stoneName === 'Poder') return '#7e22ce';
+  if (mission.stoneName === 'Realidade') return '#b91c1c';
+  if (mission.stoneName === 'Alma') return '#c2410c';
+  if (mission.stoneName === 'Espaço') return '#1d4ed8';
+  return mission.stoneColor;
+}
+
 function App() {
   const [state, setState] = useState<GameState | null>(null);
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
@@ -68,6 +78,7 @@ function App() {
   const [serverOffset, setServerOffset] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState(false);
+  const [snapEffectActive, setSnapEffectActive] = useState(false);
   const [password, setPassword] = useState('');
   const [finalPasswords, setFinalPasswords] = useState<Record<string, string>>({});
   const [username, setUsername] = useState('');
@@ -220,11 +231,19 @@ function App() {
 
   const consolidate = async (event: FormEvent) => {
     event.preventDefault();
-    const passwords = MISSION_ORDER.map((id) => finalPasswords[id] ?? '');
+    const passwords = MISSION_ORDER.map((id) =>
+      finalPasswords[id] ?? state?.vault.keys.find((key) => key.missionId === id)?.code ?? ''
+    );
+    if (passwords.some((value) => value.length < 1 || value.length > 32)) {
+      toastMessage('Preencha as seis chaves com valores de 1 a 32 caracteres.');
+      return;
+    }
     setBusy(true);
     try {
       const result = await api<{ redemptionCode: string }>('/vault/consolidate', postJson({ passwords }));
       await refreshState();
+      setSnapEffectActive(true);
+      window.setTimeout(() => setSnapEffectActive(false), 2400);
       toastMessage(`ESTALO! Código de resgate liberado: ${result.redemptionCode}`);
     } catch (error) {
       toastMessage(error instanceof Error ? error.message : 'Não foi possível validar as chaves.');
@@ -266,7 +285,7 @@ function App() {
   };
 
   if (loading && !state) {
-    return <main className="loading-screen"><div className="loader" /><p>Conectando à TVA-Net…</p></main>;
+    return <main className="loading-screen"><div className="loader" /><p>Conectando à central…</p></main>;
   }
 
   if (!state) {
@@ -298,6 +317,7 @@ function App() {
             state={state}
             readyToStart={readyToStart}
             completedMissions={completedMissions}
+            snapEffectActive={snapEffectActive}
             onStart={startGame}
             onSelect={chooseMission}
             now={now}
@@ -366,6 +386,7 @@ function Hub(props: {
   state: GameState;
   readyToStart: boolean;
   completedMissions: number;
+  snapEffectActive: boolean;
   onStart: () => void;
   onSelect: (mission: Mission) => void;
   now: number;
@@ -384,27 +405,55 @@ function Hub(props: {
       : state.gameStatus === 'scheduled'
         ? 'ABERTURA PROGRAMADA'
         : 'AGUARDANDO LIBERAÇÃO';
+  const countdowns = [
+    { id: 'missions', title: 'LIBERAÇÃO DAS MISSÕES', date: '15 DEZ 2026', time: '20:00', target: MISSION_RELEASE_AT, arrivedText: 'MISSÕES LIBERADAS' },
+    { id: 'movie', title: 'ESTREIA DO FILME', date: '16 DEZ 2026', time: '00:00', target: MOVIE_RELEASE_AT, arrivedText: 'A ESTREIA CHEGOU' }
+  ];
+  const missionsReleased = state.missions.some((mission) => mission.status !== 'locked');
 
   return (
     <div className="page-stack hub-stack">
       <section className="hub-intro">
-        <div className="hub-intro-top"><span className="eyebrow"><span className="live-dot" /> ASSALTO NO TEMPO <i /> TVA-NET · 10 AGENTES</span><button className="text-button" onClick={props.onGoAdmin}><LockKeyhole size={13} /> Acesso do agente</button></div>
-        <div className="hub-title"><span className="hub-insignia"><Shield size={28} /></span><div><h1>PROTOCOLO<br />DOOMSDAY</h1><p>Seis joias. Três trilhas. Um último estalo.</p></div></div>
-        <div className="hub-status-line"><span className={`status-chip ${state.gameStatus}`}><span className="status-dot" />{statusText}</span>{state.scheduledStartTime && <span className="schedule-label"><Clock3 size={13} /> {new Date(state.scheduledStartTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>}</div>
-        <div className="hub-progress"><div className="hub-progress-label"><span>PROGRESSO DA OPERAÇÃO</span><strong>{props.completedMissions}<small> / 6 JOIAS</small></strong></div><div className="progress-track"><span style={{ width: `${props.completedMissions / 6 * 100}%` }} /></div></div>
-        {state.gameStatus !== 'open' && <button className="button primary hub-start-button" disabled={!props.readyToStart || props.busy} onClick={props.onStart}>{props.busy ? 'SINCRONIZANDO…' : 'INICIAR OPERAÇÃO'} <ArrowRight size={16} /></button>}
+        <div className="hub-intro-top"><span className="eyebrow"><span className="live-dot" /> CENTRAL DO PROTOCOLO</span><button className="text-button" onClick={props.onGoAdmin}><LockKeyhole size={15} /> Acesso do agente</button></div>
+        <div className="hub-hero-content">
+          <div className="hub-title"><div className="hub-title-copy"><h1>PROTOCOLO<br />DOOMSDAY</h1><p>Seis joias. Três trilhas. Um último estalo.</p><div className="hub-progress"><div className="hub-progress-label"><span>JOIAS RECUPERADAS</span><strong>{props.completedMissions}<small> / 6</small></strong></div><div className="progress-track"><span style={{ width: `${props.completedMissions / 6 * 100}%` }} /></div></div></div></div>
+          <div className="hub-countdowns">
+            {countdowns.filter((timer) => timer.id !== 'missions' || (!missionsReleased && props.now + props.serverOffset < timer.target)).map((timer) => {
+              const remaining = Math.max(0, timer.target - (props.now + props.serverOffset));
+              const parts = [
+                { value: Math.floor(remaining / 86_400_000), label: 'DIAS' },
+                { value: Math.floor((remaining % 86_400_000) / 3_600_000), label: 'HORAS' },
+                { value: Math.floor((remaining % 3_600_000) / 60_000), label: 'MIN' },
+                { value: Math.floor((remaining % 60_000) / 1000), label: 'SEG' }
+              ];
+              return <section className={`movie-countdown ${timer.id === 'missions' ? 'mission-countdown' : ''}`} key={timer.id} aria-label={`Contagem regressiva: ${timer.title}, ${timer.date} às ${timer.time}, horário de Brasília`}>
+                <div className="countdown-heading"><span>{timer.title}</span><strong>{timer.date} <i /> {timer.time}</strong></div>
+                {remaining > 0
+                  ? <div className="countdown-digits">{parts.map((part) => <div className="countdown-unit" key={part.label}><strong>{String(part.value).padStart(2, '0')}</strong><span>{part.label}</span></div>)}</div>
+                  : <p className="countdown-arrived">{timer.arrivedText}</p>}
+                <span className="countdown-timezone">HORÁRIO DE BRASÍLIA</span>
+              </section>;
+            })}
+          </div>
+        </div>
+        <div className="hub-hero-footer">
+          <div className="hub-status-line"><span className={`status-chip ${state.gameStatus}`}><span className="status-dot" />{statusText}</span>{state.scheduledStartTime && <span className="schedule-label"><Clock3 size={14} /> {new Date(state.scheduledStartTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>}</div>
+          {state.gameStatus !== 'open' && <button className="button primary hub-start-button" disabled={!props.readyToStart || props.busy} onClick={props.onStart}>{props.busy ? 'SINCRONIZANDO…' : 'INICIAR OPERAÇÃO'} <ArrowRight size={17} /></button>}
+        </div>
       </section>
 
       <div className="hub-columns">
         <section className="section-block gauntlet-section">
           <div className="gauntlet-heading"><div><span className="eyebrow">COFRE DIMENSIONAL</span><h2>Manopla do Infinito</h2></div><span className="counter-pill"><Gem size={13} /> {props.completedMissions}/6 ENCAIXADAS</span></div>
-          <div className="gauntlet-frame">
+          <div className={`gauntlet-frame ${props.completedMissions === 6 ? 'fully-charged' : ''} ${props.snapEffectActive ? 'snap-active' : ''}`}>
+            <span className="gem-border-flow" aria-hidden="true" />
+            {props.snapEffectActive && <div className="snap-impact" aria-hidden="true"><span /><span /><span /></div>}
             <div className="gauntlet-crown" aria-hidden="true"><span /><strong>INFINITY GAUNTLET</strong><span /></div>
             <div className="gauntlet-grid">
               {state.missions.map((mission) => {
                 const collected = mission.status === 'completed';
-                const stoneColor = mission.stoneName === 'Espaço' ? '#1d4ed8' : mission.stoneColor;
-                return <button key={mission.id} data-stone={mission.stoneName} className={`mold-card ${collected ? 'filled' : ''} ${mission.status === 'active' ? 'in-progress' : ''} ${mission.status === 'available' ? 'available' : ''} ${mission.status === 'locked' ? 'sealed' : ''}`} style={{ '--stone': stoneColor } as React.CSSProperties} onClick={() => props.onSelect(mission)} aria-label={`${mission.id}, Joia ${mission.stoneName}, ${statusLabel(mission.status)}`}>
+                const color = stoneColor(mission);
+                return <button key={mission.id} data-stone={mission.stoneName} className={`mold-card ${collected ? 'filled' : ''} ${mission.status === 'active' ? 'in-progress' : ''} ${mission.status === 'available' ? 'available' : ''} ${mission.status === 'locked' ? 'sealed' : ''}`} style={{ '--stone': color } as React.CSSProperties} onClick={() => props.onSelect(mission)} aria-label={`${mission.id}, Joia ${mission.stoneName}, ${statusLabel(mission.status)}`}>
                   <span className="infinity-socket"><span className="stone-aura" aria-hidden="true" /><svg className="infinity-stone" viewBox="0 0 72 92" aria-hidden="true">
                     <path className="stone-body" d="M36 4C20 4 8 19 8 41c0 23 13 46 28 48 15-2 28-25 28-48C64 19 52 4 36 4Z" />
                     <path className="stone-facet facet-left" d="M36 7C22 8 12 22 12 41c0 18 10 37 24 44-7-17-9-33-8-49 1-13 4-23 8-29Z" />
@@ -435,7 +484,7 @@ function Hub(props: {
                     {index > 0 && <span className="route-connector"><ArrowRight size={16} /></span>}
                     <div className={`trail-mission ${mission.status}`}>
                       <button className="trail-mission-main" onClick={() => props.onSelect(mission)} aria-label={`${mission.id}, ${statusLabel(mission.status)}, ${mission.currentPart === 1 ? 'parte 1' : 'parte 2'}`}>
-                        <span className="mission-dot" style={{ background: mission.stoneColor }} />
+                        <span className="mission-dot" style={{ background: stoneColor(mission) }} />
                         <span className="trail-mission-id">{mission.id}<small>{mission.currentPart === 1 ? 'Parte 1' : 'Parte 2'}</small></span>
                         <span className={`mission-status ${mission.status}`}>{mission.status === 'completed' ? <Check size={12} /> : mission.status === 'locked' ? <LockKeyhole size={11} /> : mission.status === 'active' ? <Sparkles size={11} /> : null}{mission.status === 'active' ? 'ATIVA' : statusLabel(mission.status)}</span>
                         <ChevronRight className="trail-chevron" size={16} />
@@ -458,20 +507,33 @@ function FinalVault(props: {
   setFinalPasswords: (passwords: Record<string, string>) => void;
   onConsolidate: (event: FormEvent) => void;
   busy: boolean;
+  snapEffectActive: boolean;
 }) {
   const { state } = props;
-  if (state.vault.consolidated) {
-    return <div className="vault-success snap-flash"><div className="snap-burst"><Sparkles size={26} /></div><div><span className="eyebrow">ESTALO CONFIRMADO · 6 JOIAS ATIVAS</span><h3>Protocolo concluído</h3><p>Resgate no totem ou diretamente com o agente no piso L3 / Cinemark.</p></div><div className="redemption-code"><Ticket size={17} /><strong>{state.vault.redemptionCode}</strong></div></div>;
+  const [snapCompletedThisSession, setSnapCompletedThisSession] = useState(false);
+  useEffect(() => {
+    if (props.snapEffectActive) setSnapCompletedThisSession(true);
+  }, [props.snapEffectActive]);
+  if (state.vault.consolidated && snapCompletedThisSession) {
+    return <section className="vault-success snap-flash">
+      <div className="snap-burst"><Sparkles size={26} /></div>
+      <div className="vault-success-heading"><span className="eyebrow">ESTALO CONFIRMADO · 6 JOIAS ATIVAS</span><h3>Protocolo concluído</h3></div>
+      <div className="redemption-instructions"><Ticket size={21} /><div><strong>SEU RESGATE ESTÁ PRONTO</strong><p>Apresente o código no totem para retirar seu prêmio, ou procure o Max se tiver alguma dúvida.</p></div></div>
+      <div className="redemption-code"><span>CÓDIGO DE RESGATE</span><strong>{state.vault.redemptionCode ?? 'Código indisponível. Procure um agente no piso L3 / Cinemark.'}</strong></div>
+    </section>;
   }
-  if (!state.vault.consolidationReady) {
-    return <div className="snap-console snap-locked"><div className="snap-console-label"><LockKeyhole size={15} /><span>PROTOCOLO DE CONSOLIDAÇÃO</span><strong>{state.vault.collectedCount} / 6</strong></div><button className="snap-console-button" type="button" disabled><LockKeyhole size={17} /><span>FINALIZAR SNAP</span></button><p>Preencha os seis moldes com as Joias para liberar o estalo.</p></div>;
+  if (!state.vault.consolidationReady && !state.vault.consolidated) {
+    return <div className="snap-console snap-locked"><div className="snap-console-label"><LockKeyhole size={17} /><span>PROTOCOLO DE CONSOLIDAÇÃO</span><strong>{state.vault.collectedCount} / 6</strong></div><button className="snap-console-button" type="button" disabled><LockKeyhole size={18} /><span>Realizar Estalo</span></button><p>Preencha os seis moldes com as Joias para liberar o estalo.</p></div>;
   }
   return <form className="vault-form" onSubmit={props.onConsolidate}>
     <div className="vault-form-heading"><div className="snap-icon"><Sparkles size={18} /></div><div><span className="eyebrow">6 JOIAS PRONTAS · SEQUÊNCIA FINAL</span><h3>Confirme as chaves</h3><p>Informe os códigos na ordem das missões para dar o estalo.</p></div></div>
     <div className="key-input-grid">
-      {MISSION_ORDER.map((id) => <label key={id}><span>{id}</span><input aria-label={`Chave ${id}`} value={props.finalPasswords[id] ?? ''} autoComplete="off" onChange={(event) => props.setFinalPasswords({ ...props.finalPasswords, [id]: event.target.value })} placeholder={state.vault.keys.find((key) => key.missionId === id)?.code ?? 'CHAVE'} /></label>)}
+      {MISSION_ORDER.map((id) => {
+        const key = state.vault.keys.find((entry) => entry.missionId === id);
+        return <label key={id}><span>{id}</span><input aria-label={`Chave ${id}`} value={props.finalPasswords[id] ?? key?.code ?? ''} autoComplete="off" onChange={(event) => props.setFinalPasswords({ ...props.finalPasswords, [id]: event.target.value })} placeholder="CHAVE" /></label>;
+      })}
     </div>
-    <button className="snap-console-button snap-ready-button" disabled={props.busy}><Sparkles size={17} /><span>{props.busy ? 'VALIDANDO…' : 'DAR O ESTALO'}</span><ArrowRight size={16} /></button>
+    <button className="snap-console-button snap-ready-button" disabled={props.busy}><Sparkles size={18} /><span>{props.busy ? 'VALIDANDO…' : 'Realizar Estalo'}</span><ArrowRight size={17} /></button>
   </form>;
 }
 
@@ -493,17 +555,23 @@ function MissionPage(props: {
   const cooldown = countdown(part?.cooldownUntil ?? null, props.serverOffset, props.now);
   const nextTip = countdown(part?.nextTipAt ?? null, props.serverOffset, props.now);
   const progress = mission.status === 'completed' ? 100 : mission.currentPart === 2 ? 55 : mission.status === 'active' ? 15 : 0;
-  return <div className="page-stack">
+  return <div className="page-stack mission-page">
     <div className="page-title-row"><div><span className="eyebrow">SALA DE OPERAÇÕES · {mission.id}</span><h1>Missão {mission.id}</h1></div><span className={`status-chip ${mission.status}`}><span className="status-dot" />{statusLabel(mission.status)}</span></div>
-    <div className="mission-switcher" aria-label="Selecionar missão">{props.missions.map((entry) => <button key={entry.id} className={entry.id === mission.id ? 'selected' : ''} disabled={entry.status === 'locked'} onClick={() => props.onSelect(entry)}>{entry.id}<span className={`switch-dot ${entry.status}`} style={{ '--stone': entry.stoneColor } as React.CSSProperties} /></button>)}</div>
-    <section className="mission-brief" style={{ '--stone': mission.stoneColor } as React.CSSProperties}>
+    <div className="mission-switcher" aria-label="Selecionar missão">{props.missions.map((entry) => <button key={entry.id} className={entry.id === mission.id ? 'selected' : ''} disabled={entry.status === 'locked'} onClick={() => props.onSelect(entry)}>{entry.id}<span className={`switch-dot ${entry.status}`} style={{ '--stone': stoneColor(entry) } as React.CSSProperties} /></button>)}</div>
+    <section className="mission-brief" style={{ '--stone': stoneColor(mission) } as React.CSSProperties}>
       <div className="mission-brief-top"><span className="mission-brief-gem"><Gem size={23} /></span><div><span className="eyebrow">JOIA DO {mission.stoneName.toUpperCase()}</span><h2>{mission.id} <span>·</span> {mission.currentPart === 1 ? 'Ponto de partida' : mission.status === 'completed' ? 'Missão concluída' : 'Etapa final'}</h2></div></div>
       <div className="mission-progress"><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><span>{mission.currentPart}/2 ETAPAS</span></div>
     </section>
 
     {mission.status === 'locked' && <div className="empty-state"><LockKeyhole size={25} /><h3>Missão bloqueada</h3><p>Conclua a missão anterior da trilha para liberar este ponto.</p></div>}
-    {mission.status === 'completed' && <div className="completed-panel"><span className="completed-check"><Check size={21} /></span><div><span className="eyebrow">JOIA RECUPERADA</span><h3>Chave {mission.id}: <strong>{mission.key.code}</strong></h3><p>A joia já está encaixada no molde do HUB.</p></div></div>}
-    {mission.status !== 'locked' && mission.status !== 'completed' && part && (
+    {mission.status === 'completed' && <div className="completed-panel"><span className="completed-check"><Check size={21} /></span><div><span className="eyebrow">JOIA RECUPERADA</span><h3>Missão concluída</h3><p>A joia já está encaixada no molde do HUB.</p></div></div>}
+    {mission.status === 'available' && <section className="mission-start-card">
+      <div className="mission-start-icon"><Radar size={24} /></div>
+      <div className="mission-start-copy"><span className="eyebrow">MISSÃO PRONTA</span><h3>Sua busca começa aqui</h3><p>Inicie a missão para revelar o mapa da zona de busca e receber a primeira dica.</p></div>
+      {props.gameStatus !== 'open' && <p className="mission-start-notice">Aguardando liberação da central.</p>}
+      <button className="button primary mission-start-button" disabled={props.busy || props.gameStatus !== 'open'} onClick={props.onStart}>{props.busy ? 'INICIANDO…' : 'INICIAR MISSÃO'} <ArrowRight size={17} /></button>
+    </section>}
+    {mission.status === 'active' && part && (
       <>
         <section className="map-panel">
           <div className="map-panel-head"><div><span className="eyebrow">RADAR TÁTICO</span><h3>Zona de busca</h3></div><span className="floor-badge">PISO {part.floor}</span></div>
@@ -512,14 +580,12 @@ function MissionPage(props: {
             <div className="map-grid-lines" />
             <span className="map-zone map-zone-a">ZONA DE BUSCA</span><span className="map-pin"><Radar size={20} /></span><span className="map-coordinate">P{part.floor.replace(/\D/g, '') || '0'} · COORD {mission.id.slice(1).padStart(2, '0')}</span>
           </div>
-          <p className="location-caption"><Radar size={15} />{part.location}</p>
         </section>
 
         <section className="clue-panel">
           <div className="clue-heading"><span className="clue-number">01</span><div><span className="eyebrow">DICA PRINCIPAL · PARTE {mission.currentPart}</span><h3>Decifre a pista</h3></div></div>
           <p className="main-clue">{part.mainTip}</p>
           {part.unlockedTips.length > 0 && <div className="tips-list">{part.unlockedTips.map((tip) => <div className="tip-item" key={tip.level}><span>DICA {tip.level}</span><p>{tip.text}</p></div>)}</div>}
-          {part.answerReleased && <div className="answer-reveal"><UnlockKeyhole size={17} /><div><span>RESPOSTA OFICIAL LIBERADA</span><strong>{part.releasedAnswer}</strong>{part.answerPhotoUrl && <a href={part.answerPhotoUrl} target="_blank" rel="noreferrer">Abrir foto de referência <ArrowRight size={13} /></a>}</div></div>}
         </section>
 
         <section className="telemetry-grid">
@@ -528,12 +594,11 @@ function MissionPage(props: {
           <div className="telemetry-card"><span>PRÓXIMA DICA</span><strong>{part.unlockedTips.length >= 3 ? '—' : nextTip ?? 'A cada erro'}</strong><small>{part.unlockedTips.length >= 3 ? 'Todas as dicas liberadas' : `${part.attemptsUntilNextTip} tentativas restantes`}</small></div>
         </section>
 
-        {mission.status === 'available' && <div className="start-mission-callout"><div><strong>Canal de missão disponível</strong><span>Inicie para compartilhar esta etapa com a equipe.</span></div><button className="button primary" disabled={props.busy || props.gameStatus !== 'open'} onClick={props.onStart}>INICIAR <ArrowRight size={15} /></button></div>}
-        {mission.status === 'active' && <form className="password-form" onSubmit={props.onSubmit}>
+        <form className="password-form" onSubmit={props.onSubmit}>
           <label htmlFor="mission-password"><span className="eyebrow">VALIDAÇÃO DE SENHA · PARTE {mission.currentPart}</span><span className="password-input-wrap"><KeyRound size={17} /><input id="mission-password" value={props.password} onChange={(event) => props.setPassword(event.target.value)} placeholder="Digite a senha encontrada" autoComplete="off" disabled={props.busy || Boolean(cooldown)} /></span></label>
           <p>As respostas não diferenciam maiúsculas, acentos ou espaços.</p>
           <button className="button primary full-button" disabled={props.busy || Boolean(cooldown) || !props.password.trim()}>{props.busy ? 'VALIDANDO…' : cooldown ? `AGUARDE ${cooldown}` : 'VALIDAR SENHA'} <ArrowRight size={16} /></button>
-        </form>}
+        </form>
       </>
     )}
     <section className="mission-route-footer"><span>ROTA DA TRILHA</span><strong>{mission.trail.toUpperCase()} <ArrowRight size={14} /> {mission.id} → {mission.id === 'M1' ? 'M4' : mission.id === 'M2' ? 'M5' : mission.id === 'M3' ? 'M6' : 'COFRE'}</strong></section>
@@ -550,7 +615,7 @@ function LoginPage(props: {
   onCancel: () => void;
 }) {
   return <div className="login-wrap"><form className="login-card" onSubmit={props.onSubmit}>
-    <div className="login-icon"><Shield size={26} /></div><span className="eyebrow">ACESSO RESTRITO · TVA-NET</span><h1>Identificação<br />do agente</h1><p>Entre para acessar controles de missão e telemetria operacional.</p>
+    <div className="login-icon"><Shield size={26} /></div><span className="eyebrow">ACESSO RESTRITO</span><h1>Identificação<br />do agente</h1><p>Entre para acessar controles de missão e telemetria operacional.</p>
     <label>Usuário<input value={props.username} onChange={(event) => props.setUsername(event.target.value)} autoComplete="username" required /></label>
     <label>Senha<input type="password" value={props.password} onChange={(event) => props.setPassword(event.target.value)} autoComplete="current-password" required /></label>
     <button className="button primary full-button" disabled={props.busy}>{props.busy ? 'AUTENTICANDO…' : 'AUTENTICAR'} <ArrowRight size={16} /></button>
@@ -598,7 +663,7 @@ function AdminPage(props: {
           const stages = dashboard.metrics.stages.filter((stage) => stage.missionId === mission.id);
           const maxTip = Math.max(0, ...stages.map((stage) => stage.maximumTipLevel));
           const total = stages.reduce((sum, stage) => sum + stage.totalAttempts, 0);
-          return <div className="admin-mission-row" key={mission.id}><span className="mission-dot" style={{ background: mission.stoneColor }} /><div className="admin-mission-name"><strong>{mission.id} · {mission.stoneName}</strong><span>{mission.trail.toUpperCase()} · {total} tentativas · dica máx. {maxTip || '—'}</span></div><span className={`mission-status ${mission.status}`}>{statusLabel(mission.status)}</span></div>;
+          return <div className="admin-mission-row" key={mission.id}><span className="mission-dot" style={{ background: stoneColor(mission) }} /><div className="admin-mission-name"><strong>{mission.id} · {mission.stoneName}</strong><span>{mission.trail.toUpperCase()} · {total} tentativas · dica máx. {maxTip || '—'}</span></div><span className={`mission-status ${mission.status}`}>{statusLabel(mission.status)}</span></div>;
         })}</div>
       </section>
       <section className="admin-panel"><div className="panel-title"><div><span className="eyebrow">EXPOSIÇÃO DE DICAS</span><h2>Uso e dicas preservadas</h2></div></div>

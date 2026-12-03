@@ -169,7 +169,8 @@ export class GameService implements OnModuleInit {
         elapsedSeconds: activePart.unlockedAt
           ? Math.floor((now.getTime() - activePart.unlockedAt.getTime()) / 1000)
           : 0,
-        nextTipAt: activePart.unlockedAt && activePart.unlockedTips.length < 3 && settings.tipIntervalSeconds > 0
+        nextTipAt: mission.status === 'active' && activePart.unlockedAt &&
+          activePart.unlockedTips.length < 3 && settings.tipIntervalSeconds > 0
           ? new Date(activePart.unlockedAt.getTime() + settings.tipIntervalSeconds *
             (activePart.unlockedTips.length + 1) * 1000).toISOString()
           : null,
@@ -245,7 +246,7 @@ export class GameService implements OnModuleInit {
     now: Date
   ): Promise<void> {
     for (const mission of missions) {
-      if (mission.status === 'locked' || mission.status === 'completed') continue;
+      if (mission.status !== 'active') continue;
       const observedPart = await this.partRepo.findOneBy({
         missionId: mission.id,
         partNumber: mission.currentPart
@@ -257,8 +258,7 @@ export class GameService implements OnModuleInit {
           where: { id: mission.id },
           lock: { mode: 'pessimistic_write' }
         });
-        if (!currentMission || currentMission.status === 'locked' ||
-            currentMission.status === 'completed') return;
+        if (!currentMission || currentMission.status !== 'active') return;
 
         const currentPart = await manager.findOne(MissionPart, {
           where: { missionId: mission.id, partNumber: currentMission.currentPart },

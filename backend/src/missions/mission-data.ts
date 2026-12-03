@@ -36,21 +36,21 @@ export const MISSION_SEEDS: MissionSeed[] = [
     ]
   },
   {
-    id: 'M4', trail: 'alpha', stoneName: 'Poder', stoneColor: '#c084fc', nextMissionId: null,
+    id: 'M4', trail: 'alpha', stoneName: 'Poder', stoneColor: '#7e22ce', nextMissionId: null,
     parts: [
       { floor: 'L2', location: 'Loja Maria Filó, à esquerda da LIVE!', answer: 'FILO', mainTip: 'No setor demarcado no mapa, tem um lugar onde talvez Nick Fury encontrasse coisas úteis para o dia a dia e para missões; o que você busca está guardado com a sua braço-direito da S.H.I.E.L.D.', complementaryTips: ['Encontre a loja de artigos esportivos, a busca começa ali.', 'A senha está com a personagem que morreu no começo da série do Nick Fury.', 'A barata diz que tem sete saias desse material.'] },
       { floor: 'L3', location: 'Jump Lab, cartaz “Natal Pátio” atrás da rede', answer: 'GOLD', mainTip: 'Mude para o novo nível indicado no radar. Assim como Bruce Banner e Tony Stark passavam madrugadas no laboratório buscando o elemento mais valioso para virar o jogo, encontre esse lugar no setor e busque o metal mais precioso que encontrar nesse lugar.', complementaryTips: ['O que você busca é um presente de Natal no laboratório que não dá pra pular.', 'O metal de maior valor no cartaz laranja é o que você busca.', 'A chave desta missão é a categoria intermediária entre a prata e a platina.'] }
     ]
   },
   {
-    id: 'M5', trail: 'beta', stoneName: 'Realidade', stoneColor: '#f87171', nextMissionId: null,
+    id: 'M5', trail: 'beta', stoneName: 'Realidade', stoneColor: '#b91c1c', nextMissionId: null,
     parts: [
       { floor: 'L2', location: 'Loja imediatamente à direita da Riachuelo', answer: 'RICHARDS', mainTip: 'Aqui você está buscando um aliado para a luta contra o Destino. Procure umas roupas novas antes; talvez o lugar que te ajude a resolver isso também seja um bom ponto de referência, ali perto você já vai achar o que procura.', complementaryTips: ['O que você procura era antes amigo do inimigo, o braço direito.', 'Que tal dar uma esticada? Talvez ajude a relaxar e encontrar o líder que você procura.', 'O sobrenome do líder da família mais famosa da Marvel é a chave.'] },
       { floor: 'L3', location: 'Sacada ao lado da Estripulia, vista para a Swarovski no L2', answer: 'SWAROVSKI', mainTip: 'Avance para o outro nível demarcado no radar, até o ponto onde Scott Lang poderia encolher e viver ali com moradia e carros de sobra. Caminhe até a borda aberta logo ao lado e incline o olhar para baixo para encontrar a resposta que destrava sua recompensa.', complementaryTips: ['Já identificou o ponto de referência? E já comprou o presente do amigo oculto? Esse lugar pode ajudar nisso; depois de achar, siga para a direita.', 'O que procura está na vista da sacada olhando para o andar de baixo.', 'A chave é o nome de 9 letras escrito no letreiro da loja à direita da Estripulia.'] }
     ]
   },
   {
-    id: 'M6', trail: 'gamma', stoneName: 'Alma', stoneColor: '#fb923c', nextMissionId: null,
+    id: 'M6', trail: 'gamma', stoneName: 'Alma', stoneColor: '#c2410c', nextMissionId: null,
     parts: [
       { floor: 'L1', location: 'Óticas Carol em frente ao Outback Steakhouse', answer: 'CAROL', mainTip: 'Antes do golpe final, o radar exige um retorno a outro nível do mapa, exatamente na extremidade onde Thor foi arremessado em Ragnarok. Ao chegar diante desse território, vire sua atenção para o lugar que é útil para o Ciclope; o que você busca é algo — ou alguém — que deu bastante trabalho para o vilão da última saga.', complementaryTips: ['O ponto de referência é o restaurante com pão de graça.','O lugar principal que tem o que você busca vende coisas importantes para o Ciclope.','A senha é o nome da mulher da força aérea que a galera não é muito fã.'] },
       { floor: 'L3', location: 'Árvore de Natal central, vão entre as escadas rolantes', answer: 'ESTRELA', mainTip: 'Volte ao nível de convergência indicado no radar, no eixo onde todas as rotas se cruzam. Olhe para a imensa estrutura que atravessa os níveis no vão central entre os acessos mecânicos. Aquilo que coroa tudo é o que você busca.', complementaryTips: ['Aqui tudo ao redor é uma referência e o que você procura é o que mais brilha.', 'No resplendor do azul do céu 5 delas se destacam.', 'A sexta chave é o nome do objeto dourado brilhando no topo da maior árvore que encontrar.'] }
