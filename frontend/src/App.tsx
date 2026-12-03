@@ -6,6 +6,7 @@ import {
   BookOpen,
   Check,
   ChevronRight,
+  Download,
   Clock3,
   Expand,
   Gem,
@@ -26,6 +27,7 @@ import type { AdminDashboard, GameState, Mission } from './types';
 import tutorialHQ from '../../Documentacao/TutorialHQ.png';
 
 type Screen = 'hub' | 'mission' | 'guide' | 'login' | 'admin';
+const MISSION_MAPS = import.meta.glob<string>('../../Documentacao/Mapas/*.png', { eager: true, import: 'default', query: '?url' });
 const MISSION_ORDER = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
 const MISSION_RELEASE_AT = new Date('2026-12-15T20:00:00-03:00').getTime();
 const MOVIE_RELEASE_AT = new Date('2026-12-16T00:00:00-03:00').getTime();
@@ -60,6 +62,22 @@ function statusLabel(status: Mission['status']): string {
     active: 'Em andamento',
     completed: 'Concluída'
   }[status];
+}
+
+function floorLabel(floor: string): string {
+  return {
+    L1: '1º andar',
+    L2: '2º andar',
+    L3: '3º andar'
+  }[floor] ?? floor;
+}
+
+function floorName(floor: string): string {
+  return {
+    L1: 'primeiro andar',
+    L2: 'segundo andar',
+    L3: 'terceiro andar'
+  }[floor] ?? floor;
 }
 
 function stoneColor(mission: Pick<Mission, 'stoneName' | 'stoneColor'>): string {
@@ -524,7 +542,7 @@ function FinalVault(props: {
       <div className="snap-burst"><Sparkles size={26} /></div>
       <div className="vault-success-heading"><span className="eyebrow">ESTALO CONFIRMADO · 6 JOIAS ATIVAS</span><h3>Protocolo concluído</h3></div>
       <div className="redemption-instructions"><Ticket size={21} /><div><strong>SEU RESGATE ESTÁ PRONTO</strong><p>Apresente o código no totem para retirar seu prêmio, ou procure o Max se tiver alguma dúvida.</p></div></div>
-      <div className="redemption-code"><span>CÓDIGO DE RESGATE</span><strong>{state.vault.redemptionCode ?? 'Código indisponível. Procure um agente no piso L3 / Cinemark.'}</strong></div>
+      <div className="redemption-code"><span>CÓDIGO DE RESGATE</span><strong>{state.vault.redemptionCode ?? 'Código indisponível. Procure um agente no 3º andar / Cinemark.'}</strong></div>
     </section>;
   }
   if (!state.vault.consolidationReady && !state.vault.consolidated) {
@@ -557,9 +575,33 @@ function MissionPage(props: {
 }) {
   const { mission } = props;
   const part = mission.partState;
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const mapCloseButtonRef = useRef<HTMLButtonElement>(null);
   const cooldown = countdown(part?.cooldownUntil ?? null, props.serverOffset, props.now);
   const nextTip = countdown(part?.nextTipAt ?? null, props.serverOffset, props.now);
   const progress = mission.status === 'completed' ? 100 : mission.currentPart === 2 ? 55 : mission.status === 'active' ? 15 : 0;
+  const mapSrc = part ? MISSION_MAPS[`../../Documentacao/Mapas/${mission.id}P${part.part}.png`] : undefined;
+
+  useEffect(() => {
+    if (!mapExpanded) return;
+
+    const previousFocus = document.activeElement;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMapExpanded(false);
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        mapCloseButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    mapCloseButtonRef.current?.focus();
+
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [mapExpanded]);
+
   return <div className="page-stack mission-page">
     <div className="page-title-row"><div><span className="eyebrow">SALA DE OPERAÇÕES · {mission.id}</span><h1>Missão {mission.id}</h1></div><span className={`status-chip ${mission.status}`}><span className="status-dot" />{statusLabel(mission.status)}</span></div>
     <div className="mission-switcher" aria-label="Selecionar missão">{props.missions.map((entry) => <button key={entry.id} className={entry.id === mission.id ? 'selected' : ''} disabled={entry.status === 'locked'} onClick={() => props.onSelect(entry)}>{entry.id}<span className={`switch-dot ${entry.status}`} style={{ '--stone': stoneColor(entry) } as React.CSSProperties} /></button>)}</div>
@@ -579,12 +621,18 @@ function MissionPage(props: {
     {mission.status === 'active' && part && (
       <>
         <section className="map-panel">
-          <div className="map-panel-head"><div><span className="eyebrow">RADAR TÁTICO</span><h3>Zona de busca</h3></div><span className="floor-badge">PISO {part.floor}</span></div>
-          <div className="map-visual">
-            <div className="radar-rings"><span /><span /><span /><i /></div>
-            <div className="map-grid-lines" />
-            <span className="map-zone map-zone-a">ZONA DE BUSCA</span><span className="map-pin"><Radar size={20} /></span><span className="map-coordinate">P{part.floor.replace(/\D/g, '') || '0'} · COORD {mission.id.slice(1).padStart(2, '0')}</span>
+          <div className="map-panel-head">
+            <div><span className="eyebrow">MAPA DA MISSÃO · PARTE {part.part}</span><h3>Zona de busca</h3></div>
+            <div className="map-actions">
+              <span className="floor-badge">{floorLabel(part.floor)}</span>
+              {mapSrc && <a className="map-download-button" href={mapSrc} download={`${mission.id}-parte-${part.part}.png`}><Download size={15} /> Baixar</a>}
+            </div>
           </div>
+          {mapSrc ? <button type="button" className="map-preview-button" onClick={() => setMapExpanded(true)} aria-label={`Ampliar mapa da missão ${mission.id}, parte ${part.part}`}>
+            <img src={mapSrc} alt={`Mapa da missão ${mission.id}, parte ${part.part}`} />
+            <span><Expand size={15} /> Ampliar mapa</span>
+          </button> : <p className="map-missing">O mapa desta etapa não está disponível.</p>}
+          <p className="map-floor-note">Mapa do <strong>{floorName(part.floor)}</strong>.</p>
         </section>
 
         <section className="clue-panel">
@@ -607,6 +655,15 @@ function MissionPage(props: {
       </>
     )}
     <section className="mission-route-footer"><span>ROTA DA TRILHA</span><strong>{mission.trail.toUpperCase()} <ArrowRight size={14} /> {mission.id} → {mission.id === 'M1' ? 'M4' : mission.id === 'M2' ? 'M5' : mission.id === 'M3' ? 'M6' : 'COFRE'}</strong></section>
+    {mapExpanded && mapSrc && <div className="tutorial-viewer map-viewer" role="dialog" aria-modal="true" aria-label={`Mapa ampliado da missão ${mission.id}, parte ${part?.part}`} onClick={(event) => {
+      if (event.target === event.currentTarget) setMapExpanded(false);
+    }}>
+      <button ref={mapCloseButtonRef} type="button" className="tutorial-viewer-exit" onClick={() => setMapExpanded(false)}><X size={18} /> Fechar mapa</button>
+      <div className="tutorial-viewer-content map-viewer-content">
+        <div><span className="eyebrow">MISSÃO {mission.id} · PARTE {part?.part}</span><h2>Mapa da zona de busca</h2><span className="floor-badge">{part ? floorLabel(part.floor) : ''}</span></div>
+        <img src={mapSrc} alt={`Mapa ampliado da missão ${mission.id}, parte ${part?.part}`} />
+      </div>
+    </div>}
   </div>;
 }
 

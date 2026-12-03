@@ -25,6 +25,6 @@ Na primeira inicialização, o backend cria as seis missões e suas etapas no ba
 
 Configure respostas e segredos somente no backend. As imagens de respostas liberadas pelo admin podem ser adicionadas em `backend/public/answers/` como `M1-part1.jpg` ... `M6-part2.jpg`.
 
-Os documentos fornecidos não incluem plantas reais dos pisos nem as fotos de evidência das respostas. A tela usa um radar esquemático; substitua-o/adapte-o com os mapas autorizados do shopping e adicione as fotos estáticas antes do evento.
+Os mapas de cada etapa ficam em `Documentacao/Mapas/` (`M1P1.png` a `M6P2.png`) e são exibidos na tela da missão, com opção de ampliar e baixar. Como os arquivos não indicam o andar, a tela também informa o piso correspondente à etapa.
 
 > Para produção, configure credenciais fortes, HTTPS e um `JWT_SECRET` aleatório. Em `NODE_ENV=production`, o backend aplica a migração inicial automaticamente; `DB_SYNCHRONIZE=false` também desativa a sincronização automática e executa as migrações.
