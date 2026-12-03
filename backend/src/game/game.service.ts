@@ -29,7 +29,16 @@ export class GameService implements OnModuleInit {
     }
 
     for (const seed of MISSION_SEEDS) {
-      if (await this.missionRepo.exist({ where: { id: seed.id } })) continue;
+      if (await this.missionRepo.exist({ where: { id: seed.id } })) {
+        for (const [index, part] of seed.parts.entries()) {
+          await this.partRepo.update(
+            { missionId: seed.id, partNumber: index + 1 },
+            { mainTip: part.mainTip, complementaryTips: part.complementaryTips }
+          );
+        }
+        continue;
+      }
+
       const mission = await this.missionRepo.save(this.missionRepo.create({
         id: seed.id,
         trail: seed.trail,

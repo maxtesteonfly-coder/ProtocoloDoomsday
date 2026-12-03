@@ -3,9 +3,11 @@ import {
   AlertTriangle,
   ArrowDownRight,
   ArrowRight,
+  BookOpen,
   Check,
   ChevronRight,
   Clock3,
+  Expand,
   Gem,
   KeyRound,
   LockKeyhole,
@@ -16,12 +18,14 @@ import {
   Sparkles,
   Terminal,
   Ticket,
-  UnlockKeyhole
+  UnlockKeyhole,
+  X
 } from 'lucide-react';
 import { api, postJson, putJson } from './api';
 import type { AdminDashboard, GameState, Mission } from './types';
+import tutorialHQ from '../../Documentacao/TutorialHQ.png';
 
-type Screen = 'hub' | 'mission' | 'login' | 'admin';
+type Screen = 'hub' | 'mission' | 'guide' | 'login' | 'admin';
 const MISSION_ORDER = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
 const MISSION_RELEASE_AT = new Date('2026-12-15T20:00:00-03:00').getTime();
 const MOVIE_RELEASE_AT = new Date('2026-12-16T00:00:00-03:00').getTime();
@@ -344,6 +348,7 @@ function App() {
             missions={state.missions}
           />
         )}
+        {screen === 'guide' && <GuidePage />}
         {screen === 'login' && (
           <LoginPage
             username={username}
@@ -373,10 +378,10 @@ function App() {
       </main>
 
       <nav className="bottom-nav" aria-label="Navegação principal">
-        <button className={screen === 'hub' ? 'active' : ''} onClick={() => setScreen('hub')}><Radar size={19} /><span>HUB</span></button>
-        <button className={screen === 'mission' ? 'active' : ''} onClick={() => setScreen('mission')}><ArrowDownRight size={19} /><span>MISSÕES</span></button>
-        <button className={screen === 'login' ? 'active' : ''} onClick={() => setScreen(token ? 'admin' : 'login')}><Shield size={19} /><span>ADMIN</span></button>
-        <button className={screen === 'admin' ? 'active' : ''} onClick={() => setScreen(token ? 'admin' : 'login')}><Terminal size={19} /><span>PAINEL</span></button>
+        <button className={screen === 'hub' ? 'active' : ''} aria-current={screen === 'hub' ? 'page' : undefined} onClick={() => setScreen('hub')}><Radar size={19} /><span>HUB</span></button>
+        <button className={screen === 'mission' ? 'active' : ''} aria-current={screen === 'mission' ? 'page' : undefined} onClick={() => setScreen('mission')}><ArrowDownRight size={19} /><span>MISSÕES</span></button>
+        <button className={screen === 'guide' ? 'active' : ''} aria-current={screen === 'guide' ? 'page' : undefined} onClick={() => setScreen('guide')}><BookOpen size={19} /><span>GUIA</span></button>
+        <button className={screen === 'login' || screen === 'admin' ? 'active' : ''} aria-current={screen === 'login' || screen === 'admin' ? 'page' : undefined} onClick={() => setScreen(token ? 'admin' : 'login')}><Shield size={19} /><span>ADMIN</span></button>
       </nav>
     </div>
   );
@@ -621,6 +626,90 @@ function LoginPage(props: {
     <button className="button primary full-button" disabled={props.busy}>{props.busy ? 'AUTENTICANDO…' : 'AUTENTICAR'} <ArrowRight size={16} /></button>
     <button type="button" className="text-button center-button" onClick={props.onCancel}>Voltar ao HUB</button>
   </form></div>;
+}
+
+function GuidePage() {
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const exitButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!tutorialOpen) return;
+
+    const previousFocus = document.activeElement;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setTutorialOpen(false);
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        exitButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    exitButtonRef.current?.focus();
+
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+  }, [tutorialOpen]);
+
+  return <>
+    <div className="page-stack guide-page">
+    <div className="page-title-row">
+      <div><span className="eyebrow">ACESSO PÚBLICO · ORIENTAÇÕES</span><h1>Instruções e dicas</h1></div>
+      <BookOpen size={23} aria-hidden="true" />
+    </div>
+
+    <section className="guide-intro">
+      <span className="eyebrow">AGENTE, SUA JORNADA COMEÇA AQUI</span>
+      <p>Explore as trilhas, decifre as pistas e recupere as seis joias. Acompanhe sempre as informações exibidas no HUB e na tela da missão.</p>
+    </section>
+
+    <section className="guide-card">
+      <div className="guide-card-heading"><Radar size={18} /><h2>Como jogar</h2></div>
+      <ol className="guide-steps">
+        <li><span>01</span><p>Aguarde a liberação da operação pela central. Quando estiver disponível, inicie pelo HUB.</p></li>
+        <li><span>02</span><p>Escolha uma missão disponível. Cada trilha começa com uma missão e libera a seguinte quando você conclui a anterior.</p></li>
+        <li><span>03</span><p>Inicie a missão para ver a zona de busca no radar e ler a dica principal.</p></li>
+        <li><span>04</span><p>Investigue o local indicado e envie a senha encontrada. Algumas missões têm duas etapas; acompanhe a tela para continuar.</p></li>
+        <li><span>05</span><p>Recupere as seis joias e informe as chaves na ordem das missões para concluir o protocolo.</p></li>
+      </ol>
+    </section>
+
+    <section className="guide-card">
+      <div className="guide-card-heading"><KeyRound size={18} /><h2>Dicas para avançar</h2></div>
+      <ul className="guide-tips">
+        <li>Use a zona marcada no radar como referência e observe os detalhes descritos na pista.</li>
+        <li>As dicas complementares são liberadas gradualmente. Acompanhe na tela da missão o contador e o tempo para a próxima dica.</li>
+        <li>A senha pode ser uma palavra, um número ou uma combinação de letras e números. Ela não diferencia maiúsculas de minúsculas, acentos ou espaços.</li>
+        <li>Se entrar em período de espera, aguarde o cronômetro terminar antes de tentar novamente.</li>
+      </ul>
+    </section>
+
+    <section className="guide-card">
+      <div className="guide-card-heading"><Sparkles size={18} /><h2>Tutorial visual</h2></div>
+      <figure className="guide-tutorial">
+        <button type="button" className="guide-tutorial-open" onClick={() => setTutorialOpen(true)} aria-label="Abrir o tutorial visual em tela inteira">
+          <img src={tutorialHQ} alt="Tutorial ilustrado do jogo: iniciar uma missão pelo celular, observar o ambiente e as pistas, inserir a senha, concluir etapas e acompanhar as joias recuperadas." loading="lazy" decoding="async" />
+          <span><Expand size={16} /> Abrir em tela inteira</span>
+        </button>
+        <figcaption>Acompanhe o fluxo da missão: observe o ambiente, use as dicas, confirme a senha e veja seu progresso no HUB.</figcaption>
+      </figure>
+    </section>
+
+    <section className="guide-note">
+      <LockKeyhole size={18} />
+      <p>As pistas específicas aparecem dentro de cada missão. Para manter o desafio, este guia não revela senhas nem respostas.</p>
+    </section>
+    </div>
+    {tutorialOpen && <div className="tutorial-viewer" role="dialog" aria-modal="true" aria-label="Tutorial visual em tela inteira" onClick={(event) => {
+      if (event.target === event.currentTarget) setTutorialOpen(false);
+    }}>
+      <button ref={exitButtonRef} type="button" className="tutorial-viewer-exit" onClick={() => setTutorialOpen(false)}><X size={18} /> Sair</button>
+      <div className="tutorial-viewer-content">
+        <img src={tutorialHQ} alt="Tutorial ilustrado do jogo em tamanho ampliado." />
+      </div>
+    </div>}
+  </>;
 }
 
 function AdminPage(props: {

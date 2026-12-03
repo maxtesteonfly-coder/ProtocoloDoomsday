@@ -115,13 +115,13 @@
 * **Trajeto:** Piso L1 → Piso L3
 
 #### Parte 1 — Ponto de Referência: Bagaggio / Simple Organic (L1)
-* **Local Exato / Senha 1:** `BREVE` *(segunda palavra do aviso "EM BREVE" estampado no tapume bege 3 lojas à direita da Bagaggio / ao lado da Simple Organic)*
+* **Local Exato / Senha 1:** `BREVE` *(segunda palavra do aviso "EM BREVE" estampado no tapume amarelo 3 lojas à direita da Bagaggio / ao lado da Simple Organic)*
 * **Dica Principal:**
   > *"No assalto no tempo, os Vingadores precisaram de malas e estojos resistentes para transportar as Joias do Infinito. Na zona demarcada no mapa, encontre o ponto especializado nesse tipo de equipamento e siga três espaços para o lado. Talvez você não encontre nada ali pronto, mas a chave que você busca logo encontrará."*
 * **Dicas Complementares:**
   * *Complementar 1:* *"Descobriu onde é o ponto de referência? Que tal olhar 3 casas à direita."*
   * *Complementar 2:* *"O ponto de referência vende itens úteis em uma viagem; o que você procura é uma palavra que está ao lado da terceira loja e indica o futuro próximo."*
-  * *Complementar 3:* *"No tapume bege fechado logo ao lado, está escrito 'EM...', mas pegue só a segunda palavra."*
+  * *Complementar 3:* *"No tapume amarelo fechado logo ao lado, está escrito 'EM...', mas pegue só a segunda palavra."*
 
 #### Parte 2 — Ponto de Referência: Fofíssimo Café / Trattoria Zucco (L3)
 * **Local Exato / Chave da Missão 3:** `TEATRO` *(primeira palavra em português no alto do totem branco de sinalização em frente ao Fofíssimo Café / Trattoria Zucco)*
