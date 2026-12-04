@@ -41,6 +41,11 @@ const TRAILS = [
   { id: 'beta', theme: 'fantastic-four', label: TRAIL_LABELS.beta, detail: 'EXPLORAÇÃO CÓSMICA', route: 'M2 → M5' },
   { id: 'gamma', theme: 'avengers', label: TRAIL_LABELS.gamma, detail: 'DEFESA GLOBAL', route: 'M3 → M6' }
 ] as const;
+const TRAILS_BY_ID = {
+  alpha: TRAILS[0],
+  beta: TRAILS[1],
+  gamma: TRAILS[2]
+} satisfies Record<Mission['trail'], (typeof TRAILS)[number]>;
 
 function countdown(target: string | null, offset: number, now: number): string | null {
   if (!target) return null;
@@ -583,6 +588,7 @@ function MissionPage(props: {
   missions: Mission[];
 }) {
   const { mission } = props;
+  const trail = TRAILS_BY_ID[mission.trail];
   const part = mission.partState;
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapCloseButtonRef = useRef<HTMLButtonElement>(null);
@@ -611,8 +617,14 @@ function MissionPage(props: {
     };
   }, [mapExpanded]);
 
-  return <div className="page-stack mission-page">
-    <div className="page-title-row"><div><span className="eyebrow">SALA DE OPERAÇÕES · {mission.id}</span><h1>Missão {mission.id}</h1></div><span className={`status-chip ${mission.status}`}><span className="status-dot" />{statusLabel(mission.status)}</span></div>
+  return <div className={`page-stack mission-page trail-${trail.theme}`}>
+    <div className="page-title-row">
+      <div className="mission-identity">
+        <span className={`trail-target trail-emblem ${trail.theme}`} aria-hidden="true" />
+        <div><span className="eyebrow">{trail.label} · {trail.detail}</span><h1>Missão {mission.id}</h1></div>
+      </div>
+      <span className={`status-chip ${mission.status}`}><span className="status-dot" />{statusLabel(mission.status)}</span>
+    </div>
     <div className="mission-switcher" aria-label="Selecionar missão">{props.missions.map((entry) => <button key={entry.id} className={entry.id === mission.id ? 'selected' : ''} disabled={entry.status === 'locked'} onClick={() => props.onSelect(entry)}>{entry.id}<span className={`switch-dot ${entry.status}`} style={{ '--stone': stoneColor(entry) } as React.CSSProperties} /></button>)}</div>
     <section className="mission-brief" style={{ '--stone': stoneColor(mission) } as React.CSSProperties}>
       <div className="mission-brief-top"><span className="mission-brief-gem"><Gem size={23} /></span><div><span className="eyebrow">JOIA DO {mission.stoneName.toUpperCase()}</span><h2>{mission.id} <span>·</span> {mission.currentPart === 1 ? 'Ponto de partida' : mission.status === 'completed' ? 'Missão concluída' : 'Etapa final'}</h2></div></div>

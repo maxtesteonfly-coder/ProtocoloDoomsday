@@ -1946,6 +1946,93 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .hub-title h1 { font-size: 32px; }
 }
 
+.mission-page { --mission-accent: var(--trail-accent); }
+.mission-page.trail-avengers { --mission-button-text: #fff; }
+.mission-identity { min-width: 0; display: flex; align-items: center; gap: 13px; }
+.mission-page .mission-identity .trail-emblem { width: 46px; height: 46px; }
+.mission-identity .eyebrow { color: var(--mission-accent); }
+.mission-page .mission-switcher { scrollbar-color: var(--mission-accent) transparent; }
+.mission-page .mission-switcher button.selected {
+  color: #fff;
+  border-color: var(--mission-accent);
+  background: color-mix(in srgb, var(--mission-accent), #101612 86%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mission-accent), transparent 82%);
+}
+.mission-page .mission-switcher button:not(:disabled):hover { border-color: var(--mission-accent); }
+.mission-page .mission-brief {
+  border-color: color-mix(in srgb, var(--mission-accent), #26352c 50%);
+  background:
+    radial-gradient(ellipse at 92% 10%, color-mix(in srgb, var(--mission-accent), transparent 88%), transparent 52%),
+    #111713;
+}
+.mission-page .mission-brief-gem { color: var(--mission-accent); }
+.mission-page .mission-progress .progress-track > span { background: var(--mission-accent); }
+.mission-page .mission-start-card,
+.mission-page .map-panel,
+.mission-page .clue-panel,
+.mission-page .password-form,
+.mission-page .empty-state,
+.mission-page .completed-panel,
+.mission-page .telemetry-card,
+.mission-page .mission-route-footer {
+  border-color: color-mix(in srgb, var(--mission-accent), #29382f 68%);
+}
+.mission-page .mission-start-card {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--mission-accent), transparent 88%), transparent 58%),
+    linear-gradient(145deg, #151f18, #101612);
+}
+.mission-page .mission-start-icon,
+.mission-page .clue-number {
+  color: var(--mission-accent);
+  border-color: color-mix(in srgb, var(--mission-accent), #3c7952 55%);
+  background: color-mix(in srgb, var(--mission-accent), #101612 90%);
+}
+.mission-page .map-panel-head .eyebrow,
+.mission-page .clue-heading .eyebrow,
+.mission-page .password-form .eyebrow,
+.mission-page .telemetry-card > span,
+.mission-page .mission-route-footer > span { color: color-mix(in srgb, var(--mission-accent), #a1aaa2 35%); }
+.mission-page .floor-badge {
+  color: var(--mission-accent);
+  border-color: color-mix(in srgb, var(--mission-accent), #366b4b 55%);
+  background: color-mix(in srgb, var(--mission-accent), #122519 90%);
+}
+.mission-page .map-download-button:hover { border-color: var(--mission-accent); }
+.mission-page .map-preview-button > span {
+  border-color: color-mix(in srgb, var(--mission-accent), #4d785b 45%);
+}
+.mission-page .map-preview-button:focus-visible { outline-color: var(--mission-accent); }
+.mission-page .map-floor-note strong { color: var(--mission-accent); }
+.mission-page .tip-item {
+  border-color: color-mix(in srgb, var(--mission-accent), #3d3925 60%);
+  background: color-mix(in srgb, var(--mission-accent), #1b1911 94%);
+}
+.mission-page .tip-item > span { color: var(--mission-accent); }
+.mission-page .password-input-wrap {
+  border-color: color-mix(in srgb, var(--mission-accent), #34463a 55%);
+}
+.mission-page .password-input-wrap:focus-within {
+  border-color: var(--mission-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mission-accent), transparent 82%);
+}
+.mission-page .password-input-wrap > svg { color: var(--mission-accent); }
+.mission-page .button.primary {
+  color: var(--mission-button-text, #10130f);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--mission-accent), white 24%), var(--mission-accent));
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--mission-accent), transparent 86%);
+}
+.mission-page .button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mission-accent), white 24%);
+}
+.mission-page .mission-route-footer strong { color: var(--mission-accent); }
+
+@media (max-width: 520px) {
+  .mission-identity { gap: 10px; }
+  .mission-page .mission-identity .trail-emblem { width: 39px; height: 39px; }
+  .mission-identity .eyebrow { font-size: 8px; letter-spacing: .08em; }
+}
+
 .trail-xmen { --trail-accent: #e0c35c; }
 .trail-fantastic-four { --trail-accent: #66bdf0; }
 .trail-avengers { --trail-accent: #e65353; }
@@ -1996,15 +2083,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   -webkit-mask-size: contain;
   mask-size: contain;
 }
-.trail-card.trail-xmen .trail-emblem {
+.trail-xmen .trail-emblem {
   -webkit-mask-image: url('/team-icons/x-men.png');
   mask-image: url('/team-icons/x-men.png');
 }
-.trail-card.trail-fantastic-four .trail-emblem {
+.trail-fantastic-four .trail-emblem {
   -webkit-mask-image: url('/team-icons/fantastic-four.png');
   mask-image: url('/team-icons/fantastic-four.png');
 }
-.trail-card.trail-avengers .trail-emblem {
+.trail-avengers .trail-emblem {
   -webkit-mask-image: url('/team-icons/avengers.png');
   mask-image: url('/team-icons/avengers.png');
 }
