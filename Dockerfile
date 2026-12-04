@@ -5,6 +5,8 @@ RUN npm ci --prefix frontend
 COPY frontend/ ./frontend/
 COPY Documentacao/Mapas/ ./Documentacao/Mapas/
 COPY Documentacao/TutorialHQ.png ./Documentacao/TutorialHQ.png
+COPY Documentacao/CapaVideoTutorial.svg ./Documentacao/CapaVideoTutorial.svg
+COPY Documentacao/VideoTutorial.mp4 ./Documentacao/VideoTutorial.mp4
 WORKDIR /app/frontend
 RUN npm run build
 
