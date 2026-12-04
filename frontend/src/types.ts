@@ -7,6 +7,7 @@ export type GameState = {
     maxAttemptsBeforeCooldown: number;
     cooldownSeconds: number;
     tipAttemptsThreshold: number;
+    firstTipDelaySeconds: number;
     tipIntervalSeconds: number;
     unlimitedAttemptsEnabled: boolean;
     unlimitedAfterSeconds: number;

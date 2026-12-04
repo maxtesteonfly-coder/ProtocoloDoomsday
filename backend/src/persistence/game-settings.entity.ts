@@ -23,6 +23,9 @@ export class GameSettings {
   @Column({ default: 10 })
   tipAttemptsThreshold!: number;
 
+  @Column({ default: 900 })
+  firstTipDelaySeconds!: number;
+
   @Column({ default: 600 })
   tipIntervalSeconds!: number;
 

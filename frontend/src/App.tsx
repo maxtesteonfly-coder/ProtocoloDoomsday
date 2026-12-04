@@ -13,6 +13,7 @@ import {
   KeyRound,
   LockKeyhole,
   LogOut,
+  Play,
   Radar,
   RefreshCw,
   Shield,
@@ -25,6 +26,8 @@ import {
 import { api, postJson, putJson } from './api';
 import type { AdminDashboard, GameState, Mission } from './types';
 import tutorialHQ from '../../Documentacao/TutorialHQ.png';
+import tutorialPoster from '../../Documentacao/CapaVideoTutorial.svg';
+import tutorialVideo from '../../Documentacao/VideoTutorial.mp4';
 
 type Screen = 'hub' | 'mission' | 'guide' | 'login' | 'admin';
 const MISSION_MAPS = import.meta.glob<string>('../../Documentacao/Mapas/*.png', { eager: true, import: 'default', query: '?url' });
@@ -121,6 +124,7 @@ function App() {
     maxAttemptsBeforeCooldown: 2,
     cooldownSeconds: 120,
     tipAttemptsThreshold: 10,
+    firstTipDelaySeconds: 900,
     tipIntervalSeconds: 600,
     unlimitedAfterSeconds: 3600,
     autoAnswerAfterSeconds: 0,
@@ -764,6 +768,19 @@ function GuidePage() {
     </section>
 
     <section className="guide-card">
+      <div className="guide-card-heading"><Play size={18} /><h2>Vídeo tutorial</h2></div>
+      <figure className="guide-tutorial">
+        <div className="guide-video-frame">
+          <video className="guide-video" controls preload="metadata" poster={tutorialPoster} playsInline aria-label="Vídeo tutorial do jogo">
+            <source src={tutorialVideo} type="video/mp4" />
+            Seu navegador não oferece suporte à reprodução de vídeo.
+          </video>
+        </div>
+        <figcaption>Assista ao vídeo para entender o fluxo das missões e acompanhar a jornada.</figcaption>
+      </figure>
+    </section>
+
+    <section className="guide-card">
       <div className="guide-card-heading"><Sparkles size={18} /><h2>Tutorial visual</h2></div>
       <figure className="guide-tutorial">
         <button type="button" className="guide-tutorial-open" onClick={() => setTutorialOpen(true)} aria-label="Abrir o tutorial visual em tela inteira">
@@ -799,6 +816,7 @@ function AdminPage(props: {
     maxAttemptsBeforeCooldown: number;
     cooldownSeconds: number;
     tipAttemptsThreshold: number;
+    firstTipDelaySeconds: number;
     tipIntervalSeconds: number;
     unlimitedAfterSeconds: number;
     autoAnswerAfterSeconds: number;
@@ -875,7 +893,7 @@ function AdminPage(props: {
       <div className="panel-title"><div><span className="eyebrow">PARÂMETROS DO SERVIDOR</span><h2>Ritmo e escalonamento</h2></div></div>
       <form className="settings-form" onSubmit={(event) => { event.preventDefault(); const scheduledStartTime = props.settingsForm.scheduledStartTime ? new Date(props.settingsForm.scheduledStartTime).toISOString() : null; props.onAction('/admin/settings', 'PUT', { ...props.settingsForm, scheduledStartTime }, 'Parâmetros do jogo salvos.'); }}>
         <label className="form-field">Horário programado<input type="datetime-local" value={props.settingsForm.scheduledStartTime} onChange={(event) => props.setSettingsForm({ ...props.settingsForm, scheduledStartTime: event.target.value })} /></label>
-        <div className="field-grid"><NumberField label="Erros por cooldown" value={props.settingsForm.maxAttemptsBeforeCooldown} min={1} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, maxAttemptsBeforeCooldown: value })} /><NumberField label="Cooldown (segundos)" value={props.settingsForm.cooldownSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, cooldownSeconds: value })} /><NumberField label="Erros por dica" value={props.settingsForm.tipAttemptsThreshold} min={1} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, tipAttemptsThreshold: value })} /><NumberField label="Intervalo de dica (seg.; 0 desliga)" value={props.settingsForm.tipIntervalSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, tipIntervalSeconds: value })} /><NumberField label="Tentativas ilimitadas após (seg.; 0 desliga)" value={props.settingsForm.unlimitedAfterSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, unlimitedAfterSeconds: value })} /><NumberField label="Liberar resposta após (seg.; 0 desliga)" value={props.settingsForm.autoAnswerAfterSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, autoAnswerAfterSeconds: value })} /></div>
+        <div className="field-grid"><NumberField label="Erros por cooldown" value={props.settingsForm.maxAttemptsBeforeCooldown} min={1} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, maxAttemptsBeforeCooldown: value })} /><NumberField label="Cooldown (segundos)" value={props.settingsForm.cooldownSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, cooldownSeconds: value })} /><NumberField label="Erros por dica" value={props.settingsForm.tipAttemptsThreshold} min={1} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, tipAttemptsThreshold: value })} /><NumberField label="Primeira dica extra após (seg.; 0 desliga)" value={props.settingsForm.firstTipDelaySeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, firstTipDelaySeconds: value })} /><NumberField label="Intervalo das próximas dicas (seg.; 0 desliga)" value={props.settingsForm.tipIntervalSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, tipIntervalSeconds: value })} /><NumberField label="Tentativas ilimitadas após (seg.; 0 desliga)" value={props.settingsForm.unlimitedAfterSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, unlimitedAfterSeconds: value })} /><NumberField label="Liberar resposta após (seg.; 0 desliga)" value={props.settingsForm.autoAnswerAfterSeconds} min={0} onChange={(value) => props.setSettingsForm({ ...props.settingsForm, autoAnswerAfterSeconds: value })} /></div>
         <label className="toggle-row"><span><strong>Tentativas ilimitadas imediatamente</strong><small>Ignora cooldown em todas as etapas.</small></span><input type="checkbox" checked={props.settingsForm.unlimitedAttemptsEnabled} onChange={(event) => props.setSettingsForm({ ...props.settingsForm, unlimitedAttemptsEnabled: event.target.checked })} /></label>
         <button className="button primary full-button" disabled={props.busy}>SALVAR PARÂMETROS <Check size={16} /></button>
       </form>

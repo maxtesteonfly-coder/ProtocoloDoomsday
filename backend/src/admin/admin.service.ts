@@ -7,6 +7,7 @@ import { Mission } from '../persistence/mission.entity';
 import { MissionAttempt } from '../persistence/mission-attempt.entity';
 import { MissionPart } from '../persistence/mission-part.entity';
 import { MISSION_IDS } from '../missions/mission-logic';
+import { unlockTip } from '../game/tip-schedule';
 
 @Injectable()
 export class AdminService {
@@ -79,6 +80,7 @@ export class AdminService {
     maxAttemptsBeforeCooldown?: number;
     cooldownSeconds?: number;
     tipAttemptsThreshold?: number;
+    firstTipDelaySeconds?: number;
     tipIntervalSeconds?: number;
     unlimitedAfterSeconds?: number;
     autoAnswerAfterSeconds?: number;
@@ -99,6 +101,7 @@ export class AdminService {
       'maxAttemptsBeforeCooldown',
       'cooldownSeconds',
       'tipAttemptsThreshold',
+      'firstTipDelaySeconds',
       'tipIntervalSeconds',
       'unlimitedAfterSeconds',
       'autoAnswerAfterSeconds',
@@ -129,8 +132,7 @@ export class AdminService {
   async releaseTip(missionId: string, partNumber: number, tipNumber: number) {
     if (tipNumber < 1 || tipNumber > 3) throw new BadRequestException('Dica deve estar entre 1 e 3.');
     const part = await this.getPart(missionId, partNumber);
-    if (!part.unlockedTips.includes(tipNumber)) part.unlockedTips.push(tipNumber);
-    part.unlockedTips.sort((a, b) => a - b);
+    unlockTip(part, tipNumber, new Date());
     await this.partRepo.save(part);
     return this.gameService.getPublicState();
   }
@@ -146,6 +148,7 @@ export class AdminService {
     const part = await this.getPart(missionId, partNumber);
     part.wrongAttempts = 0;
     part.totalAttempts = 0;
+    if (part.unlockedTips.includes(2)) part.attemptsAtSecondTip = 0;
     part.cooldownUntil = null;
     await this.partRepo.save(part);
     return this.gameService.getPublicState();

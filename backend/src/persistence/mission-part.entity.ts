@@ -41,6 +41,15 @@ export class MissionPart {
   unlockedAt!: Date | null;
 
   @Column({ type: 'timestamptz', nullable: true })
+  firstTipUnlockedAt!: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  secondTipUnlockedAt!: Date | null;
+
+  @Column({ type: 'integer', default: 0 })
+  attemptsAtSecondTip!: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
   completedAt!: Date | null;
 
   @Column({ type: 'integer', default: 0 })

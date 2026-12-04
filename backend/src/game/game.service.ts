@@ -12,6 +12,12 @@ import { MissionAttempt } from '../persistence/mission-attempt.entity';
 import { MissionPart } from '../persistence/mission-part.entity';
 import { MISSION_SEEDS } from '../missions/mission-data';
 import { MISSION_IDS, normalizePassword } from '../missions/mission-logic';
+import {
+  getAttemptsUntilCooldown,
+  getDueTipLevels,
+  getTipReleaseAt,
+  unlockTip
+} from './tip-schedule';
 
 @Injectable()
 export class GameService implements OnModuleInit {
@@ -156,7 +162,19 @@ export class GameService implements OnModuleInit {
       const activePart = missionParts.find((part) => part.partNumber === mission.currentPart);
       const unlimitedAttempts = settings.unlimitedAttemptsEnabled ||
         (settings.unlimitedAfterSeconds > 0 && mission.startedAt !== null &&
-          (now.getTime() - mission.startedAt.getTime()) / 1000 >= settings.unlimitedAfterSeconds);
+          (now.getTime() - mission.startedAt.getTime()) / 1000 >= settings.unlimitedAfterSeconds) ||
+        activePart?.unlockedTips.includes(3) === true;
+      const nextTimedTipLevel = [1, 2, 3].find((level) =>
+        activePart && !activePart.unlockedTips.includes(level)
+      );
+      const nextTimedTipAt = activePart && nextTimedTipLevel !== undefined
+        ? getTipReleaseAt(
+          activePart,
+          nextTimedTipLevel,
+          settings.firstTipDelaySeconds,
+          settings.tipIntervalSeconds
+        )
+        : null;
 
       const partState = mission.status === 'locked' || !activePart ? null : {
         part: activePart.partNumber,
@@ -171,17 +189,14 @@ export class GameService implements OnModuleInit {
         wrongAttempts: activePart.wrongAttempts,
         attemptsUntilCooldown: unlimitedAttempts
           ? null
-          : Math.max(0, settings.maxAttemptsBeforeCooldown -
-            (activePart.wrongAttempts % settings.maxAttemptsBeforeCooldown)),
+          : getAttemptsUntilCooldown(activePart, settings.maxAttemptsBeforeCooldown),
         cooldownUntil: activePart.cooldownUntil?.toISOString() ?? null,
         unlimitedAttempts,
         elapsedSeconds: activePart.unlockedAt
           ? Math.floor((now.getTime() - activePart.unlockedAt.getTime()) / 1000)
           : 0,
-        nextTipAt: mission.status === 'active' && activePart.unlockedAt &&
-          activePart.unlockedTips.length < 3 && settings.tipIntervalSeconds > 0
-          ? new Date(activePart.unlockedAt.getTime() + settings.tipIntervalSeconds *
-            (activePart.unlockedTips.length + 1) * 1000).toISOString()
+        nextTipAt: mission.status === 'active' && nextTimedTipAt
+          ? nextTimedTipAt.toISOString()
           : null,
         attemptsUntilNextTip: Math.max(0, settings.tipAttemptsThreshold *
           (activePart.unlockedTips.length + 1) - activePart.wrongAttempts),
@@ -225,6 +240,7 @@ export class GameService implements OnModuleInit {
         maxAttemptsBeforeCooldown: settings.maxAttemptsBeforeCooldown,
         cooldownSeconds: settings.cooldownSeconds,
         tipAttemptsThreshold: settings.tipAttemptsThreshold,
+        firstTipDelaySeconds: settings.firstTipDelaySeconds,
         tipIntervalSeconds: settings.tipIntervalSeconds,
         unlimitedAttemptsEnabled: settings.unlimitedAttemptsEnabled,
         unlimitedAfterSeconds: settings.unlimitedAfterSeconds,
@@ -276,18 +292,26 @@ export class GameService implements OnModuleInit {
         if (!currentPart) return;
 
         let changed = false;
+        for (const tip of getDueTipLevels(
+          currentPart,
+          now,
+          settings.firstTipDelaySeconds,
+          settings.tipIntervalSeconds
+        )) {
+          const releaseAt = getTipReleaseAt(
+            currentPart,
+            tip,
+            settings.firstTipDelaySeconds,
+            settings.tipIntervalSeconds
+          );
+          if (releaseAt) {
+            unlockTip(currentPart, tip, releaseAt);
+            changed = true;
+          }
+        }
         const elapsedSeconds = currentPart.unlockedAt
           ? Math.max(0, (now.getTime() - currentPart.unlockedAt.getTime()) / 1000)
           : 0;
-        if (settings.tipIntervalSeconds > 0 && currentPart.unlockedAt) {
-          const dueTips = Math.min(3, Math.floor(elapsedSeconds / settings.tipIntervalSeconds));
-          for (let tip = 1; tip <= dueTips; tip += 1) {
-            if (!currentPart.unlockedTips.includes(tip)) {
-              currentPart.unlockedTips.push(tip);
-              changed = true;
-            }
-          }
-        }
         if (settings.autoAnswerAfterSeconds > 0 &&
             elapsedSeconds >= settings.autoAnswerAfterSeconds &&
             !currentPart.answerReleased) {
@@ -302,11 +326,13 @@ export class GameService implements OnModuleInit {
   private hasAutomaticRelease(part: MissionPart, settings: GameSettings, now: Date): boolean {
     if (!part.unlockedAt) return false;
     const elapsedSeconds = Math.max(0, (now.getTime() - part.unlockedAt.getTime()) / 1000);
-    const dueTips = settings.tipIntervalSeconds > 0
-      ? Math.min(3, Math.floor(elapsedSeconds / settings.tipIntervalSeconds))
-      : 0;
-    const hasMissingTimedTip = Array.from({ length: dueTips }, (_, index) => index + 1)
-      .some((tip) => !part.unlockedTips.includes(tip));
+    const hasMissingTimedTip = getDueTipLevels(
+      part,
+      now,
+      settings.firstTipDelaySeconds,
+      settings.tipIntervalSeconds
+    )
+      .length > 0;
     return hasMissingTimedTip ||
       (settings.autoAnswerAfterSeconds > 0 &&
         elapsedSeconds >= settings.autoAnswerAfterSeconds &&

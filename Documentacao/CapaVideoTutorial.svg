@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280" role="img" aria-labelledby="title description">
+  <title id="title">Protocolo Doomsday — Tutorial em vídeo</title>
+  <desc id="description">Capa vertical com trilhas abstratas de investigação e uma joia luminosa.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08100d"/>
+      <stop offset=".55" stop-color="#101c17"/>
+      <stop offset="1" stop-color="#07100e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="58%" r="52%">
+      <stop offset="0" stop-color="#38d987" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#38d987" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c1ffe0"/>
+      <stop offset=".45" stop-color="#42e99a"/>
+      <stop offset="1" stop-color="#167950"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#a2d8b8" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="720" height="1280" fill="url(#background)"/>
+  <rect width="720" height="1280" fill="url(#grid)"/>
+  <rect width="720" height="1280" fill="url(#glow)"/>
+
+  <g fill="none" stroke="#68d99d" stroke-opacity=".13">
+    <circle cx="360" cy="680" r="290"/>
+    <circle cx="360" cy="680" r="220"/>
+    <circle cx="360" cy="680" r="150"/>
+    <path d="M70 680h580M360 390v580M155 475l410 410M155 885l410-410"/>
+    <path d="M360 680 525 495 595 635 485 845 280 915 160 760Z" stroke="#77e6aa" stroke-opacity=".35" stroke-width="2"/>
+    <path d="M360 680 525 495M360 680 595 635M360 680 485 845M360 680 280 915M360 680 160 760" stroke-opacity=".4" stroke-width="2"/>
+  </g>
+
+  <g fill="#07110d" stroke="#77e6aa" stroke-opacity=".75" stroke-width="2">
+    <circle cx="525" cy="495" r="9"/>
+    <circle cx="595" cy="635" r="9"/>
+    <circle cx="485" cy="845" r="9"/>
+    <circle cx="280" cy="915" r="9"/>
+    <circle cx="160" cy="760" r="9"/>
+  </g>
+
+  <g filter="url(#softGlow)">
+    <path d="m360 597 68 39 15 79-83 70-83-70 15-79Z" fill="#1c6948" fill-opacity=".72" stroke="#70f0a8" stroke-width="3"/>
+    <path d="m360 617 47 28 11 57-58 52-58-52 11-57Z" fill="url(#gem)" stroke="#d4ffe5" stroke-opacity=".9" stroke-width="2"/>
+    <path d="M360 617v137m-47-109 105 57m-105 0 105-57" fill="none" stroke="#e0fff0" stroke-opacity=".5" stroke-width="2"/>
+  </g>
+
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g transform="translate(332 105)">
+      <path d="m28 0 24 14v28L28 56 4 42V14Z" fill="#10251a" stroke="#56d88f" stroke-width="2"/>
+      <path d="m28 11 14 9 4 16-18 13-18-13 4-16Z" fill="url(#gem)"/>
+      <path d="M28 11v38M14 20l28 16M42 20 14 36" fill="none" stroke="#e2ffed" stroke-opacity=".7" stroke-width="1.5"/>
+    </g>
+    <text x="360" y="218" fill="#9bb5a4" font-size="16" font-weight="700" letter-spacing="3">OPERAÇÃO DE INVESTIGAÇÃO</text>
+    <text x="360" y="322" fill="#ecf7ef" font-size="27" font-weight="700" letter-spacing="8">PROTOCOLO</text>
+    <text x="360" y="404" fill="#f3fff6" font-size="65" font-weight="800" letter-spacing="1">DOOMSDAY</text>
+    <path d="M150 443h420" stroke="#3b7554" stroke-width="2"/>
+    <text x="360" y="490" fill="#9fb4a6" font-size="17" font-weight="500" letter-spacing="3">MISSÕES · TRILHAS · JOIAS</text>
+    <g transform="translate(135 1015)">
+      <rect width="450" height="82" rx="16" fill="#143522" stroke="#55dd91" stroke-width="2"/>
+      <circle cx="48" cy="41" r="23" fill="#52e597"/>
+      <path d="m44 29 18 12-18 12Z" fill="#08150e"/>
+      <text x="275" y="50" fill="#ecfff3" font-size="24" font-weight="800" letter-spacing="2">TUTORIAL EM VÍDEO</text>
+    </g>
+  </g>
+
+  <rect x="18" y="18" width="684" height="1244" rx="24" fill="none" stroke="#80d8a2" stroke-opacity=".2" stroke-width="2"/>
+</svg>

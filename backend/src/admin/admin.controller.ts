@@ -39,6 +39,12 @@ class SettingsDto {
   @IsInt()
   @Min(0)
   @Max(86400)
+  firstTipDelaySeconds?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(86400)
   tipIntervalSeconds?: number;
 
   @IsOptional()

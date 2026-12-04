@@ -62,9 +62,9 @@
 
   * **Contador de tentativas realizadas** e tentativas restantes antes do próximo bloqueio temporário (ou indicador de **Tentativas Ilimitadas** quando ativo);
 
-  * **Cronômetro regressivo de cooldown** (padrão: **2 minutos a cada 2 tentativas erradas**), bloqueando novas submissões daquela etapa enquanto ativo;
+  * **Cronômetro regressivo de cooldown** (padrão: **2 minutos a cada 2 tentativas erradas**, passando a cada 4 erros depois da segunda dica), bloqueando novas submissões daquela etapa enquanto ativo;
 
-  * **Cronômetro regressivo para a próxima dica** (ou para a próxima liberação automática por tempo) e indicador de quantas tentativas faltam para o desbloqueio automático de dica (padrão: **10 tentativas**).
+  * **Cronômetro regressivo para a próxima dica** (ou para a próxima liberação automática por tempo) e indicador de quantas tentativas faltam para o desbloqueio automático de dica (padrão: **10 tentativas**). A primeira dica complementar deve ser liberada após **15 minutos**; cada dica seguinte, **10 minutos após a anterior**. Após a segunda dica, o cooldown ocorre a cada **4 erros** (2 minutos) e cada grupo de 4 erros adianta a próxima dica em **3 minutos**. A terceira dica libera tentativas ilimitadas. O tempo continua correndo durante o cooldown.
 
 * O sistema deve suportar marcos temporais parametrizáveis para:
 
@@ -96,7 +96,7 @@
 
   * Configurar o horário de início das missões e disparar abertura imediata;
 
-  * Parametrizar regras de tentativas, frequência/duração do cooldown, gatilho de tentativas para dica e marcos de tempo para liberação automática e tentativas infinitas;
+  * Parametrizar regras de tentativas, frequência/duração do cooldown, gatilho de tentativas para dica, prazo da primeira dica complementar e marcos de tempo para liberação automática e tentativas infinitas;
 
   * **Liberar resposta + foto**: disponibilizar para os jogadores a resposta oficial da etapa acompanhada de uma imagem fixa pré-existente nos arquivos estáticos do sistema;
 

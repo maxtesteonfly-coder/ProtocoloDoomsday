@@ -11,6 +11,11 @@ import { Mission } from '../persistence/mission.entity';
 import { MissionAttempt } from '../persistence/mission-attempt.entity';
 import { MissionPart } from '../persistence/mission-part.entity';
 import { normalizePassword } from './mission-logic';
+import {
+  getAttemptsSinceSecondTip,
+  getCooldownAttemptLimit,
+  unlockTip
+} from '../game/tip-schedule';
 
 @Injectable()
 export class MissionService {
@@ -63,7 +68,8 @@ export class MissionService {
       const settings = await this.gameService.getSettings();
       const unlimitedAttempts = settings.unlimitedAttemptsEnabled ||
         (settings.unlimitedAfterSeconds > 0 && mission.startedAt !== null &&
-          (now.getTime() - mission.startedAt.getTime()) / 1000 >= settings.unlimitedAfterSeconds);
+          (now.getTime() - mission.startedAt.getTime()) / 1000 >= settings.unlimitedAfterSeconds) ||
+        part.unlockedTips.includes(3);
       if (!unlimitedAttempts && part.cooldownUntil && part.cooldownUntil > now) {
         throw new ForbiddenException({
           message: 'A etapa está em cooldown.',
@@ -137,11 +143,20 @@ export class MissionService {
           part.wrongAttempts % settings.tipAttemptsThreshold === 0 &&
           part.unlockedTips.length < 3) {
         const nextTip = part.unlockedTips.length + 1;
-        if (!part.unlockedTips.includes(nextTip)) part.unlockedTips.push(nextTip);
+        unlockTip(part, nextTip, now);
       }
       const elapsed = mission.startedAt ? (now.getTime() - mission.startedAt.getTime()) / 1000 : 0;
-      if (!unlimitedAttempts && elapsed < settings.unlimitedAfterSeconds &&
-          part.wrongAttempts % settings.maxAttemptsBeforeCooldown === 0) {
+      const currentUnlimitedAttempts = unlimitedAttempts || part.unlockedTips.includes(3);
+      const cooldownAttemptLimit = getCooldownAttemptLimit(
+        part,
+        settings.maxAttemptsBeforeCooldown
+      );
+      const attemptsSinceTipTwo = getAttemptsSinceSecondTip(part);
+      if (!currentUnlimitedAttempts &&
+          elapsed < settings.unlimitedAfterSeconds &&
+          cooldownAttemptLimit !== null &&
+          attemptsSinceTipTwo > 0 &&
+          attemptsSinceTipTwo % cooldownAttemptLimit === 0) {
         part.cooldownUntil = new Date(now.getTime() + settings.cooldownSeconds * 1000);
       }
       await manager.save(part);
@@ -153,7 +168,7 @@ export class MissionService {
         currentPart: mission.currentPart,
         wrongAttempts: part.wrongAttempts,
         cooldownUntil: part.cooldownUntil?.toISOString() ?? null,
-        unlimitedAttempts,
+        unlimitedAttempts: currentUnlimitedAttempts,
         unlockedTips: part.unlockedTips,
         message: part.cooldownUntil
           ? 'Senha incorreta. Aguarde o fim do cooldown para tentar novamente.'
